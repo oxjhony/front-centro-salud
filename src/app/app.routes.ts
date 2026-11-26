@@ -86,6 +86,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/guide/study-guide').then((m) => m.StudyGuide),
   },
   {
+    path: 'asistente',
+    title: `Asistente de documentos · ${SITE}`,
+    canActivate: [requirePermission(Permission.StudyGuide)],
+    loadComponent: () => import('./features/documents/document-chat').then((m) => m.DocumentChat),
+  },
+  {
     path: 'material',
     title: `Material de cursos · ${SITE}`,
     canActivate: [requirePermission(Permission.MaterialView)],

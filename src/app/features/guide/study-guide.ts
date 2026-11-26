@@ -73,7 +73,6 @@ const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
           <h1>¿Qué quieres aprender hoy{{ firstName() ? ', ' + firstName() : '' }}?</h1>
           <p class="lead">Organizado con los materiales base publicados en la plataforma.</p>
           <!-- Nota de trabajo para la presentación: quitar cuando el RAG esté listo. -->
-          <p class="todo-note">Pendiente: organizar RAG luego</p>
         </div>
       </header>
 

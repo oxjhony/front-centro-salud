@@ -8,7 +8,9 @@ import {
   Catalogs,
   CourseDetail,
   CourseInput,
+  ChatTraceEvent,
   CourseSummary,
+  DocumentChatAnswer,
   GuideAnswer,
   GuideMode,
   InitiativeDetail,
@@ -124,6 +126,9 @@ export class Api {
 
   // --- Guia de estudio con IA
   askGuide = (question: string, mode: GuideMode) => this.post<GuideAnswer>('/study-guide/ask', { question, mode });
+  askDocuments = (question: string, traceId?: string) =>
+    this.post<DocumentChatAnswer>('/document-chat/ask', { question, traceId });
+  documentChatTrace = (traceId: string) => this.get<{ events: ChatTraceEvent[] }>(`/document-chat/trace/${traceId}`);
 
   // --- Clasificacion del material de Moodle
   materialsOverview = () => this.get<MaterialsOverview>('/materials/review');
@@ -146,6 +151,8 @@ export class Api {
 
   /** Las descargas son enlaces directos: el navegador envia la cookie de sesion si la hay. */
   publicDownloadUrl = (id: string) => `${this.base}/public/resources/${id}/download`;
+  /** Dirección del PDF para el visor propio de la app (la cookie de sesión viaja sola). */
+  documentFileUrl = (name: string) => `${this.base}/document-chat/files/${encodeURIComponent(name)}`;
   versionDownloadUrl = (id: string, versionId: string) => `${this.base}/resources/${id}/versions/${versionId}/download`;
 
   // --- Iniciativas (autor)

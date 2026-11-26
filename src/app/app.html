@@ -111,6 +111,11 @@
                   <app-icon name="sparkles" />Guía IA
                 </a>
               </li>
+              <li>
+                <a routerLink="/asistente" routerLinkActive="active" ariaCurrentWhenActive="page" class="tab-ai">
+                  <app-icon name="file-text" />Documentos IA
+                </a>
+              </li>
             }
             @if (auth.can(Permission.MaterialView)) {
               <li>

@@ -400,6 +400,54 @@ export interface GuideAnswer {
   sources: GuideSource[];
 }
 
+/** Texto subrayado dentro de un documento: posiciones en el texto original y sección donde está. */
+export interface DocumentHighlight {
+  start: number;
+  end: number;
+  section: string | null;
+}
+
+export interface FoundDocument {
+  name: string;
+  title: string;
+  text: string;
+  score: number;
+  highlights: DocumentHighlight[];
+}
+
+/** Dónde está la información: documento, sección y la cita exacta. */
+export interface DocumentLocation {
+  document: string;
+  title: string;
+  section: string | null;
+  /** Página impresa donde está la cita; solo en los PDF, que no se abren en el panel. */
+  page?: number | null;
+  /** Página del visor de PDF, para abrirlo directo ahí. */
+  pdfPage?: number;
+  quote: string;
+}
+
+export interface DocumentChatAnswer {
+  found: boolean;
+  answer: string;
+  /** true si la redacto el modelo de lenguaje; false si son extractos tal cual. */
+  generated: boolean;
+  locations: DocumentLocation[];
+  documents: FoundDocument[];
+  /** Bitacora del servidor (solo fuera de produccion). */
+  trace?: ChatTraceEvent[];
+}
+
+/** Un paso que dio el servidor al preparar la respuesta, con lo que tardo. */
+export interface ChatTraceEvent {
+  /** Milisegundos desde que empezo la pregunta. */
+  at: number;
+  /** Milisegundos desde el paso anterior. */
+  ms: number;
+  step: string;
+  detail?: string;
+}
+
 /** Permisos que dan acceso al panel de administracion (basta uno). */
 export const ADMIN_PERMISSIONS: string[] = [
   Permission.UserManage,
