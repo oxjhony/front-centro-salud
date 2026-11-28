@@ -13,8 +13,45 @@ export const routes: Routes = [
     loadComponent: () => import('./features/search/search-page').then((m) => m.SearchPage),
   },
   {
+    path: 'temas',
+    title: `Temas de salud · ${SITE}`,
+    loadComponent: () => import('./features/topics/topics').then((m) => m.Topics),
+  },
+  {
+    path: 'temas/:slug',
+    title: `Tema de salud · ${SITE}`,
+    loadComponent: () => import('./features/topics/topic-page').then((m) => m.TopicPage),
+  },
+  {
+    path: 'aprender',
+    title: `Aprender · ${SITE}`,
+    loadComponent: () => import('./features/learn/learn').then((m) => m.Learn),
+  },
+  {
+    path: 'comunidad',
+    title: `Comunidad y territorio · ${SITE}`,
+    loadComponent: () => import('./features/community/community').then((m) => m.Community),
+  },
+  {
+    path: 'comunidad/villa-juanita',
+    title: `Huerta Villa Juanita · ${SITE}`,
+    loadComponent: () => import('./features/community/villa-juanita').then((m) => m.VillaJuanita),
+  },
+  {
+    path: 'orientacion',
+    title: `Orientación · ${SITE}`,
+    loadComponent: () => import('./features/guidance/guidance').then((m) => m.Guidance),
+  },
+  {
+    path: 'ruta/:slug',
+    title: `Tu ruta · ${SITE}`,
+    loadComponent: () => import('./features/audience/audience-page').then((m) => m.AudiencePage),
+  },
+  { path: 'investigacion', redirectTo: 'iniciativas', pathMatch: 'full' },
+  { path: 'el-centro', redirectTo: 'quienes-somos', pathMatch: 'full' },
+  {
     path: 'iniciativas',
-    title: `Iniciativas · ${SITE}`,
+    title: `Investigación y proyectos · ${SITE}`,
     loadComponent: () => import('./features/initiatives/initiative-list').then((m) => m.InitiativeList),
   },
   {
@@ -24,7 +61,7 @@ export const routes: Routes = [
   },
   {
     path: 'recursos',
-    title: `Recursos · ${SITE}`,
+    title: `Biblioteca de recursos · ${SITE}`,
     loadComponent: () => import('./features/resources/resource-list').then((m) => m.ResourceList),
   },
   {
@@ -34,7 +71,7 @@ export const routes: Routes = [
   },
   {
     path: 'cursos',
-    title: `Cursos · ${SITE}`,
+    title: `Cursos y talleres · ${SITE}`,
     loadComponent: () => import('./features/courses/course-catalog').then((m) => m.CourseCatalog),
   },
   {
@@ -44,7 +81,7 @@ export const routes: Routes = [
   },
   {
     path: 'quienes-somos',
-    title: `Quiénes somos · ${SITE}`,
+    title: `El Centro · ${SITE}`,
     loadComponent: () => import('./features/about/about').then((m) => m.About),
   },
   {

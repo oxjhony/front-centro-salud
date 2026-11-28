@@ -51,8 +51,8 @@ describe('App: navegación según la sesión', () => {
     };
   };
 
-  // Navegacion principal: la portada, los tres caminos del portal y quienes lo hacen.
-  const PUBLIC = ['Inicio', 'Iniciativas', 'Recursos', 'Cursos', 'Quiénes somos', 'Nuestro equipo'];
+  // Navegacion principal: las seis secciones del portal (en el celular, la barra inferior).
+  const PUBLIC = ['Temas', 'Aprender', 'Proyectos', 'Comunidad', 'Orientación', 'El Centro'];
   // Pestanas de la barra personal que tiene cualquier persona con sesion.
   const PERSONAL = ['Mi área', 'Mi perfil'];
 
@@ -95,6 +95,30 @@ describe('App: navegación según la sesión', () => {
   it('sin notificaciones pendientes no muestra el contador', async () => {
     const { element } = await render(user([]), 0);
     expect(element.querySelector('.notification-badge')).toBeNull();
+  });
+
+  it('cada sección abre su panel con sus destinos y Escape lo cierra', async () => {
+    const { element } = await render(null);
+    const trigger = element.querySelector<HTMLButtonElement>('button.main-nav-trigger')!;
+
+    expect(trigger.textContent).toContain('Temas de salud');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    trigger.click();
+    TestBed.tick();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const panel = element.querySelector('#' + trigger.getAttribute('aria-controls'));
+    expect(panel?.textContent).toContain('Salud mental');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    TestBed.tick();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(element.querySelector('.mega')).toBeNull();
+  });
+
+  it('tiene un buscador en la cabecera', async () => {
+    const { element } = await render(null);
+    expect(element.querySelector('header form[role="search"] input[type="search"]')).not.toBeNull();
   });
 
   it('tiene un enlace para saltar al contenido y un único <main>', async () => {

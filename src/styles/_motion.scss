@@ -4,12 +4,15 @@
  *   - ¿Pasó algo?          La campana pulsa cuando hay avisos nuevos.
  *   - ¿Qué sigue?          El siguiente paso recomendado queda rodeado por un halo dorado.
  *   - ¿Está trabajando?    Cargando, guardado y cambios de página se ven.
- *   - ¿Qué hay de nuevo?   La portada se desliza entre diapositivas y el texto de «Quiénes somos»,
+ *   - ¿Qué hay de nuevo?   La portada se desliza entre diapositivas y el texto de «El Centro»,
  *                          «Nuestro equipo», cada sección del portal y el pie de página aparecen al llegar a ellos.
+ *   - ¿Qué hay aquí?       El panel de cada sección se despliega y sus destinos entran en cadena; las
+ *                          tarjetas de temas laten y una línea de pulso las cruza al pasar el cursor.
+ *   - ¿De qué se trata?    Las ilustraciones respiran: sol, hojas, corazones y la línea de pulso.
  *
  * Reglas (WCAG 2.2.2 y 2.3.3):
  *   - Los pulsos se repiten tres veces (menos de cinco segundos) y se detienen solos.
- *   - El carrusel de la portada tiene botón de pausa y espera mientras el cursor o el foco están en él.
+ *   - El carrusel de la portada tiene botón de pausa, que también detiene sus ilustraciones.
  *   - Nada parpadea más de tres veces por segundo.
  *   - Con «reducir movimiento» activo en el sistema, todo queda quieto y sigue entendiéndose.
  */
@@ -77,6 +80,131 @@
 }
 
 @keyframes uc-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Panel del menú: baja y aparece desde la fila de secciones. */
+@keyframes uc-desplegar {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scaleY(0.97);
+  }
+}
+
+/* Ilustración que llega: crece un poco desde atrás. */
+@keyframes uc-arte {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+}
+
+/* Latido: dos golpes y una pausa, como un corazón. */
+@keyframes uc-latido {
+  0%,
+  45%,
+  100% {
+    transform: scale(1);
+  }
+
+  12% {
+    transform: scale(1.14);
+  }
+
+  28% {
+    transform: scale(1.06);
+  }
+}
+
+/* Cinta de pulso que avanza de lado bajo el icono del tema. */
+@keyframes uc-pulso-cinta {
+  to {
+    background-position: -160px 0;
+  }
+}
+
+@keyframes art-respirar {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes art-mecer {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes art-subir {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.8);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-46px) scale(1.1);
+  }
+}
+
+@keyframes art-pulso {
+  0% {
+    stroke-dashoffset: 600;
+    opacity: 1;
+  }
+
+  55% {
+    stroke-dashoffset: 0;
+  }
+
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes art-titilar {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.65) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(25deg);
+  }
+}
+
+@keyframes art-onda {
+  from {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes art-orbita {
   to {
     transform: rotate(360deg);
   }
@@ -336,6 +464,17 @@ app-reveal-text .word {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+
+  /* Las ilustraciones quedan quietas y completas: la línea de pulso dibujada, los corazones a la vista. */
+  .art *,
+  .topic-icon,
+  .topic-visual::after {
+    animation: none !important;
+  }
+
+  .a-ecg {
+    stroke-dashoffset: 0;
   }
 
   /* Sin giro, el aviso de carga sigue diciendo que el sistema trabaja. */

@@ -1,7 +1,8 @@
 /*
  * Estructura de la página. Dos niveles de navegación y ninguno escondido:
- *   1. Portal público (cabecera; en pantallas pequeñas pasa a ser la barra inferior).
- *   2. Barra personal (bajo la cabecera, solo con sesión): pestañas, avisos, quién soy y salir.
+ *   1. Portal público: identidad, buscador y sesión; debajo, las seis secciones con sus paneles
+ *      (en pantallas pequeñas las secciones pasan a la barra inferior).
+ *   2. Barra personal (bajo la cabecera, solo con sesión): pestañas de lo que la persona usa y gestiona.
  * Las migas de pan dicen siempre dónde está la persona.
  */
 
@@ -28,6 +29,15 @@
 
   .icon {
     color: var(--uc-dorado-vivo);
+  }
+
+  .topbar-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   a {
@@ -93,12 +103,246 @@
   }
 }
 
-/* ----------------------------------------------------------------- Navegación principal */
-.primary-nav {
+/* ----------------------------------------------------------------- Buscador de la cabecera
+ * Una píldora como la del carrusel, más compacta: siempre a mano, en todas las páginas. */
+.header-search {
+  display: flex;
+  flex: 1 1 360px;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 4px 4px 4px 18px;
+  border: 1.5px solid var(--uc-borde-firme);
+  border-radius: var(--uc-radio-pill);
+  background-color: var(--uc-superficie);
+  transition: border-color var(--uc-mov-rapido) ease;
+
+  > app-icon {
+    color: var(--uc-texto-suave);
+  }
+
+  input[type='search'] {
+    flex: 1;
+    min-width: 0;
+    min-height: 38px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 0.95rem;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  button {
+    min-height: 38px;
+    padding: 6px 18px;
+    font-size: 0.9rem;
+
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+  }
+
+  &:hover {
+    border-color: var(--uc-esmeralda);
+  }
+
+  /* El foco del campo se dibuja en toda la píldora. */
+  &:has(input:focus-visible) {
+    border-color: var(--uc-esmeralda);
+    outline: 3px solid var(--uc-foco);
+    outline-offset: 3px;
+  }
+}
+
+/* En pantallas pequeñas el buscador se vuelve un botón redondo que lleva a «Buscar». */
+.header-search-link {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: 50%;
+  background-color: var(--uc-menta-suave);
+  color: var(--uc-verde-principal);
+
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  &:hover {
+    background-color: var(--uc-menta-tint);
+    color: var(--uc-verde-principal);
+  }
+}
+
+/* ----------------------------------------------------------------- Navegación principal
+ * Seis secciones; cada una abre un panel con sus destinos. El marcador dorado de «estás aquí»
+ * crece desde el centro bajo la sección actual y bajo la que tiene el panel abierto. */
+.main-nav {
+  position: relative;
+  border-top: 1px solid var(--uc-borde);
+  background-color: var(--uc-superficie);
+}
+
+.main-nav-list {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.main-nav-trigger {
+  position: relative;
+  gap: 8px;
+  min-height: var(--uc-alto-menu);
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--uc-texto-suave);
+  font-size: 0.975rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  > app-icon:first-child {
+    display: none;
+  }
+
+  .chevron .icon {
+    width: 1em;
+    height: 1em;
+    color: var(--uc-esmeralda);
+    transition: transform var(--uc-mov-medio) var(--uc-curva);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background-color: var(--uc-dorado-firme);
+    transform: scaleX(0);
+    transition: transform var(--uc-mov-medio) var(--uc-curva);
+  }
+
+  &:hover {
+    background-color: var(--uc-menta-suave);
+    color: var(--uc-verde-principal);
+
+    .icon {
+      transform: none;
+    }
+  }
+
+  &:active {
+    transform: none;
+  }
+
+  &.active {
+    color: var(--uc-esmeralda);
+    font-weight: 700;
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  &[aria-expanded='true'] {
+    background-color: var(--uc-menta-suave);
+    color: var(--uc-verde-principal);
+
+    &::after {
+      transform: scaleX(1);
+    }
+
+    .chevron .icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.main-nav-link {
+  display: none;
+}
+
+/* Panel desplegable: baja bajo el menú a todo el ancho, con su introducción y sus grupos. */
+.mega {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  border-top: 1px solid var(--uc-borde);
+  border-radius: 0 0 var(--uc-radio-xl) var(--uc-radio-xl);
+  background-color: var(--uc-superficie);
+  box-shadow: var(--uc-sombra-lg);
+  transform-origin: top center;
+  animation: uc-desplegar var(--uc-mov-medio) var(--uc-curva);
+}
+
+.mega-inner {
+  display: grid;
+  grid-template-columns: minmax(240px, 1.15fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 28px;
+  padding-block: 28px 32px;
+}
+
+.mega-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 24px;
+  border-radius: var(--uc-radio-lg);
+  background-color: var(--uc-menta-suave);
+
+  /* El relieve de la casa, tenue, detrás del texto. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--uc-esmeralda);
+    opacity: 0.08;
+    -webkit-mask: url('/relieve.svg') center / cover no-repeat;
+    mask: url('/relieve.svg') center / cover no-repeat;
+  }
+
+  p:not(.eyebrow) {
+    margin: 0 0 14px;
+    color: var(--uc-texto);
+  }
+
+  .button {
+    margin-top: auto;
+  }
+}
+
+.mega-group {
+  animation: uc-subir var(--uc-mov-lento) var(--uc-curva) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 70ms);
+
   ul {
-    display: flex;
-    align-items: stretch;
-    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -106,50 +350,71 @@
 
   a {
     position: relative;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 8px 14px;
+    min-height: 40px;
+    padding: 8px 12px 8px 22px;
     border-radius: var(--uc-radio-sm);
-    color: var(--uc-texto-suave);
-    font-size: 1rem;
+    color: var(--uc-texto);
     font-weight: 550;
     text-decoration: none;
-    white-space: nowrap;
     transition:
-      background-color var(--uc-mov-medio) var(--uc-curva),
-      color var(--uc-mov-medio) var(--uc-curva);
+      background-color var(--uc-mov-rapido) ease,
+      color var(--uc-mov-rapido) ease,
+      transform var(--uc-mov-medio) var(--uc-curva);
 
-    /* Marcador dorado de «estás aquí»: crece desde el centro al entrar a la sección. */
-    &::after {
+    /* Un punto dorado aparece junto al destino que se señala. */
+    &::before {
       content: '';
       position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 5px;
-      height: 2px;
-      border-radius: 2px;
+      left: 9px;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      border-radius: 50%;
       background-color: var(--uc-dorado-firme);
-      transform: scaleX(0);
-      transition: transform var(--uc-mov-medio) var(--uc-curva);
+      transform: scale(0);
+      transition: transform var(--uc-mov-medio) var(--uc-curva-rebote);
     }
 
-    &:hover {
-      background-color: var(--uc-menta-suave);
-      color: var(--uc-verde-principal);
-    }
-
-    /* Estás aquí: fondo menta, texto esmeralda y el marcador dorado. */
+    &:hover,
     &.active {
       background-color: var(--uc-menta-suave);
-      color: var(--uc-esmeralda);
-      font-weight: 700;
+      color: var(--uc-verde-principal);
+      transform: translateX(4px);
 
-      &::after {
-        transform: scaleX(1);
+      &::before {
+        transform: scale(1);
       }
     }
+
+    > app-icon .icon {
+      width: 1em;
+      height: 1em;
+    }
+  }
+}
+
+.mega-title {
+  margin: 4px 12px 10px 22px;
+  color: var(--uc-texto-suave);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* Los destinos que piden sesión llevan un pequeño icono de entrada. */
+.needs-session {
+  display: inline-flex;
+  margin-left: 2px;
+  color: var(--uc-texto-suave);
+
+  .icon {
+    width: 0.95em;
+    height: 0.95em;
   }
 }
 
@@ -572,6 +837,13 @@ button.btn-logout {
     }
   }
 
+  .footer-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin-top: 10px;
+  }
+
   .footer-contact li {
     display: flex;
     align-items: flex-start;
@@ -604,29 +876,19 @@ button.btn-logout {
 }
 
 /* ----------------------------------------------------------------- Pantallas pequeñas */
-@media (min-width: 1024px) {
-  .primary-nav .icon {
-    display: none;
-  }
-}
-
-/* Entre tableta y escritorio el menú se compacta para que la sesión quepa en la misma línea. */
+/* Entre tableta y escritorio el menú se compacta para que las seis secciones quepan en una línea. */
 @media (min-width: 1024px) and (max-width: 1279.98px) {
   .site-header .header-inner {
     gap: 12px;
   }
 
-  .primary-nav ul {
-    gap: 0;
-  }
-
-  .primary-nav a {
-    padding-inline: 10px;
-    font-size: 0.95rem;
+  button.main-nav-trigger {
+    padding-inline: 8px;
+    font-size: 0.92rem;
 
     &::after {
-      left: 10px;
-      right: 10px;
+      left: 8px;
+      right: 8px;
     }
   }
 
@@ -658,63 +920,96 @@ button.btn-logout {
     gap: 10px;
   }
 
-  /* La navegación principal baja al alcance del pulgar: seis destinos siempre a la vista. */
-  .primary-nav {
+  .header-search {
+    display: none;
+  }
+
+  .header-search-link {
+    display: inline-grid;
+  }
+
+  .site-header .session {
+    margin-left: 0;
+  }
+
+  /* Las seis secciones bajan al alcance del pulgar, siempre a la vista; cada una abre su página. */
+  .main-nav {
     position: fixed;
     inset: auto 0 0 0;
     z-index: 1000;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background-color: var(--uc-superficie);
-    border-top: 1px solid var(--uc-borde);
     box-shadow: 0 -10px 24px -18px rgba(2, 44, 34, 0.45);
 
-    ul {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 0;
+    > .wrap {
+      width: 100%;
+    }
+  }
+
+  .main-nav-list {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  button.main-nav-trigger,
+  .mega {
+    display: none;
+  }
+
+  .main-nav-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 62px;
+    padding: 8px 2px 6px;
+    color: var(--uc-texto-suave);
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+
+    .icon {
+      width: 22px;
+      height: 22px;
+      transition: transform var(--uc-mov-medio) var(--uc-curva-rebote);
     }
 
-    a {
-      flex-direction: column;
-      justify-content: center;
-      gap: 3px;
-      width: 100%;
-      min-height: 62px;
-      padding: 8px 2px 6px;
-      border-radius: 0;
-      color: var(--uc-texto-suave);
-      font-size: 0.66rem;
-      font-weight: 600;
-      text-align: center;
-      line-height: 1.15;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background-color: var(--uc-dorado-firme);
+      transform: scaleX(0);
+      transition: transform var(--uc-mov-medio) var(--uc-curva);
+    }
 
-      &:hover,
-      &.active {
-        background-color: transparent;
-      }
+    &:hover {
+      color: var(--uc-verde-principal);
+    }
+
+    &.active {
+      color: var(--uc-verde-principal);
 
       .icon {
-        width: 22px;
-        height: 22px;
-        transition: transform var(--uc-mov-medio) var(--uc-curva-rebote);
+        transform: translateY(-2px) scale(1.1);
       }
 
       &::after {
-        top: 0;
-        bottom: auto;
-        left: 22%;
-        right: 22%;
-        height: 3px;
-        border-radius: 0 0 3px 3px;
+        transform: scaleX(1);
       }
+    }
 
-      &.active {
-        color: var(--uc-verde-principal);
-
-        .icon {
-          transform: translateY(-2px) scale(1.1);
-        }
-      }
+    &:focus-visible {
+      outline-offset: -3px;
     }
   }
 

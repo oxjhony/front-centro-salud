@@ -14,7 +14,8 @@ import { CourseAccessView } from './course-access';
   selector: 'app-course-catalog',
   imports: [FormsModule, RouterLink, LabelPipe, CourseAccessView, Pager, TermTags],
   template: `
-    <h1>Cursos</h1>
+    <p class="eyebrow">Aprender</p>
+    <h1>Cursos y talleres</h1>
     <p class="lead">Cursos, microcursos y diplomados. Cada ficha te lleva al aula virtual o te explica cómo ingresar.</p>
 
     <form class="filters" role="search" (ngSubmit)="apply()">

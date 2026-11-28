@@ -4,17 +4,35 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { Catalogs, InitiativeSummary, Page } from '../../core/models';
+import { Icon } from '../../shared/icon';
 import { LabelPipe } from '../../shared/labels';
 import { Pager } from '../../shared/pager';
+import { Reveal, RevealText } from '../../shared/reveal';
 import { termsOfType, TermTags } from '../../shared/taxonomy';
 
-/** Recorrido R1 "Descubrir conocimiento": buscar y filtrar iniciativas publicadas. */
+/**
+ * Investigación y proyectos (recorrido R1 "Descubrir conocimiento"): buscar y filtrar las
+ * iniciativas publicadas, y cómo circulan sus resultados y cómo colaborar.
+ */
 @Component({
   selector: 'app-initiative-list',
-  imports: [FormsModule, RouterLink, LabelPipe, Pager, TermTags],
+  imports: [FormsModule, RouterLink, Icon, LabelPipe, Pager, Reveal, RevealText, TermTags],
   template: `
-    <h1>Iniciativas</h1>
-    <p class="lead">Proyectos, programas y experiencias de salud pública de la Universidad y sus territorios.</p>
+    <header class="page-head" appReveal>
+      <p class="eyebrow reveal-item">Conectar capacidades y conocimiento</p>
+      <h1><app-reveal-text text="Investigación y proyectos" /></h1>
+      <p class="lead">
+        <app-reveal-text text="Conoce qué se investiga, cómo se trabaja con las comunidades y qué oportunidades hay para colaborar." />
+      </p>
+      <ul class="chip-list reveal-item">
+        <li><a routerLink="." fragment="produccion"><app-icon name="file-text" />Producción científica</a></li>
+        <li><a routerLink="." fragment="resultados"><app-icon name="users" />Resultados para la comunidad</a></li>
+        <li><a routerLink="." fragment="colaborar"><app-icon name="lightbulb" />Grupos, semilleros y oportunidades</a></li>
+      </ul>
+    </header>
+
+    <section id="proyectos" aria-labelledby="projects-title">
+    <h2 id="projects-title">Explora los proyectos</h2>
 
     <form class="filters" role="search" (ngSubmit)="apply()">
       <div class="field">
@@ -70,7 +88,7 @@ import { termsOfType, TermTags } from '../../shared/taxonomy';
         <ul class="cards">
           @for (initiative of page.items; track initiative.id) {
             <li class="card">
-              <h2><a [routerLink]="['/iniciativas', initiative.id]">{{ initiative.title }}</a></h2>
+              <h3><a [routerLink]="['/iniciativas', initiative.id]">{{ initiative.title }}</a></h3>
               <p class="meta">{{ initiative.type | label }}</p>
               <p>{{ initiative.summary }}</p>
               <app-term-tags [terms]="initiative.terms" />
@@ -82,6 +100,37 @@ import { termsOfType, TermTags } from '../../shared/taxonomy';
     } @else {
       <p class="loading" role="status">Cargando iniciativas…</p>
     }
+    </section>
+
+    <section id="resultados" class="soft-block two-col" aria-labelledby="results-title">
+      <div>
+        <p class="eyebrow">Resultados que circulan</p>
+        <h2 id="results-title">Del conocimiento a la comunidad</h2>
+        <p>
+          Cada proyecto puede acompañar sus artículos y tesis con infografías, cartillas y resúmenes para la toma de
+          decisiones. Los documentos originales conservan su fuente institucional.
+        </p>
+        <p class="actions"><a class="button secondary" routerLink="/recursos">Ver recursos publicados<app-icon name="arrow-right" /></a></p>
+      </div>
+      <aside class="side" id="colaborar">
+        <h3>¿Quieres colaborar?</h3>
+        <p>Semilleros, banco de ideas y vínculos interprofesionales. La participación depende de oportunidades y responsables confirmados.</p>
+        <p class="status">Pendiente: convocatorias y canales de contacto.</p>
+        <a routerLink="/orientacion" fragment="contacto">Escríbenos<app-icon name="arrow-right" /></a>
+      </aside>
+    </section>
+
+    <section id="produccion" class="two-col" aria-labelledby="production-title">
+      <div>
+        <p class="eyebrow">Producción científica</p>
+        <h2 id="production-title">Artículos, tesis, libros y capítulos</h2>
+        <p>La colección enlazará cada producto desde su fuente institucional, sin duplicar los archivos de la biblioteca.</p>
+      </div>
+      <aside class="side">
+        <app-icon name="file-text" />
+        <p class="status">Pendiente: inventario de documentos y enlaces.</p>
+      </aside>
+    </section>
   `,
 })
 export class InitiativeList {

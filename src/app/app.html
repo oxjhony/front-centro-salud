@@ -1,57 +1,39 @@
 <a class="skip-link" href="#contenido" (click)="skipToContent($event)">Saltar al contenido</a>
 
-<!-- Franja institucional -->
+<!-- Franja institucional con las utilidades que atraviesan todo el sitio -->
 <div class="topbar on-dark">
   <div class="wrap topbar-inner">
-    <span><app-icon name="landmark" />Universidad de Caldas · Facultad de Ciencias para la Salud</span>
-    <a href="https://virtual.ucaldas.edu.co" target="_blank" rel="noopener">
-      UCaldas Virtual<span class="visually-hidden"> (se abre en otra pestaña)</span><app-icon name="arrow-up-right" />
-    </a>
+    <span><app-icon name="landmark" />Universidad de Caldas · Conocimiento, participación y educación</span>
+    <ul class="topbar-links">
+      <li>
+        <a [href]="aula" target="_blank" rel="noopener">
+          Aula virtual<span class="visually-hidden"> (se abre en otra pestaña)</span><app-icon name="arrow-up-right" />
+        </a>
+      </li>
+      <li><a routerLink="/orientacion" fragment="contacto">Contacto</a></li>
+      <li><a routerLink="/quienes-somos" fragment="como-navegar">Cómo navegar</a></li>
+    </ul>
   </div>
 </div>
 
-<!-- Primer nivel: el portal público. En pantallas pequeñas la navegación es la barra inferior. -->
+<!-- Cabecera: identidad, buscador y sesión; debajo, las seis secciones del portal. -->
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" routerLink="/">
-      <img class="brand-logo" src="/logo-ucaldas.png" alt="Universidad de Caldas" onerror="this.style.display='none'">
+    <a class="brand" routerLink="/" aria-label="Centro Virtual de Salud Pública, ir al inicio">
+      <img class="brand-logo" src="/logo-ucaldas.png" alt="" onerror="this.style.display='none'">
       <span class="brand-name">Centro Virtual de <span>Salud Pública</span></span>
     </a>
 
-    <nav class="primary-nav" aria-label="Principal">
-      <ul>
-        <li>
-          <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">
-            <app-icon name="house" />Inicio
-          </a>
-        </li>
-        <li>
-          <a routerLink="/iniciativas" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <app-icon name="lightbulb" />Iniciativas
-          </a>
-        </li>
-        <li>
-          <a routerLink="/recursos" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <app-icon name="book-open" />Recursos
-          </a>
-        </li>
-        <li>
-          <a routerLink="/cursos" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <app-icon name="graduation-cap" />Cursos
-          </a>
-        </li>
-        <li>
-          <a routerLink="/quienes-somos" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <app-icon name="info" />Quiénes somos
-          </a>
-        </li>
-        <li>
-          <a routerLink="/nuestro-equipo" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <app-icon name="users" />Nuestro equipo
-          </a>
-        </li>
-      </ul>
-    </nav>
+    <form class="header-search" role="search" (ngSubmit)="search()">
+      <label for="header-q" class="visually-hidden">¿Qué te gustaría encontrar?</label>
+      <app-icon name="search" />
+      <input id="header-q" name="q" type="search" placeholder="Busca: salud mental, huerta, autocuidado…" [(ngModel)]="query" />
+      <button type="submit">Buscar</button>
+    </form>
+
+    <a class="header-search-link" routerLink="/buscar" aria-label="Buscar en el portal">
+      <app-icon name="search" />
+    </a>
 
     <!-- Sesión: el visitante ve «Ingresar»; con sesión, avisos, quién es y salir en una sola píldora. -->
     @if (auth.user(); as user) {
@@ -90,6 +72,8 @@
       </div>
     }
   </div>
+
+  <app-main-nav />
 </header>
 
 <!-- Segundo nivel: los accesos personales, en pestañas, según los permisos de la persona. -->
@@ -154,8 +138,8 @@
   </div>
 }
 
-@if (showHero()) {
-  <app-hero-slider [main]="isHome()" />
+@if (isHome()) {
+  <app-hero-slider [main]="true" />
 }
 
 <app-breadcrumbs />
@@ -171,33 +155,34 @@
         <img src="/logo-ucaldas.png" alt="Universidad de Caldas" onerror="this.style.display='none'">
         <p>Centro Virtual de Salud Pública <span>Facultad de Ciencias para la Salud</span></p>
       </div>
-      <p>
-        Plataforma de gestión del conocimiento y oferta formativa para fortalecer la salud pública y el bienestar en los
-        territorios de Caldas y Colombia.
-      </p>
-    </div>
-
-    <div>
-      <h2>Plataforma</h2>
-      <ul>
-        <li><a routerLink="/iniciativas">Iniciativas y proyectos</a></li>
-        <li><a routerLink="/recursos">Repositorio de recursos</a></li>
-        <li><a routerLink="/cursos">Catálogo de cursos</a></li>
-        <li><a routerLink="/ingresar">Acceso a gestión</a></li>
+      <p>Un espacio para conectar conocimiento, comunidad y territorio en Caldas y Colombia.</p>
+      <ul class="footer-inline">
+        <li><a href="https://www.ucaldas.edu.co" target="_blank" rel="noopener">Portal institucional<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+        <li><a href="https://itmsi.libsteps.com/CBUC/" target="_blank" rel="noopener">Bibliotecas<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
       </ul>
     </div>
 
     <div>
-      <h2>Universidad de Caldas</h2>
+      <h2>Explora</h2>
       <ul>
-        <li><a href="https://www.ucaldas.edu.co" target="_blank" rel="noopener">Portal institucional</a></li>
-        <li><a href="https://virtual.ucaldas.edu.co" target="_blank" rel="noopener">Campus UCaldas Virtual (Moodle)</a></li>
-        <li><a href="https://itmsi.libsteps.com/CBUC/" target="_blank" rel="noopener">Sistema de bibliotecas</a></li>
+        @for (section of sections; track section.id) {
+          <li><a [routerLink]="section.route">{{ section.label }}</a></li>
+        }
       </ul>
     </div>
 
     <div>
-      <h2>Contacto y ubicación</h2>
+      <h2>Tu ruta</h2>
+      <ul>
+        @for (audience of audiences; track audience.slug) {
+          <li><a [routerLink]="['/ruta', audience.slug]">{{ audience.title }}</a></li>
+        }
+        <li><a [href]="aula" target="_blank" rel="noopener">Aula virtual (Moodle)<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Hablemos</h2>
       <ul class="footer-contact">
         <li><app-icon name="map-pin" /><span>Calle 65 No 26-10, Manizales, Caldas</span></li>
         <li><app-icon name="phone" /><a href="tel:+5768781500">(+57 6) 878 1500</a></li>

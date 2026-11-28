@@ -57,6 +57,7 @@
   --uc-ancho-maximo: 1240px;
   --uc-margen: 24px;
   --uc-alto-cabecera: 76px;
+  --uc-alto-menu: 52px;             /* fila de las seis secciones bajo la cabecera */
   --uc-alto-barra: 0px;             /* barra inferior de navegación: solo en pantallas pequeñas */
   --uc-radio-sm: 8px;
   --uc-radio: 14px;
@@ -83,6 +84,7 @@
   :root {
     --uc-margen: 16px;
     --uc-alto-cabecera: 60px;
+    --uc-alto-menu: 0px;            /* el menú baja a la barra inferior */
     --uc-alto-barra: calc(62px + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -37,7 +37,7 @@
   }
 
   .hero-text {
-    max-width: 680px;
+    max-width: 640px;
   }
 
   .eyebrow {
@@ -84,6 +84,40 @@
   min-width: 0;
 }
 
+/* Cada diapositiva: el texto a un lado y su ilustración al otro, en un marco de esquina amplia. */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.hero-art {
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--uc-radio-lg) 96px var(--uc-radio-lg) var(--uc-radio-lg);
+  background-color: var(--uc-menta-tint);
+  max-height: 340px;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* La ilustración de la diapositiva que llega crece un poco desde atrás. */
+.hero-slide.active .hero-art {
+  animation: uc-arte 900ms var(--uc-curva) backwards;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0 0;
+}
+
 /* La acción de cada diapositiva: píldora dorada sobre el bloque oscuro. */
 .hero-cta {
   display: inline-flex;
@@ -111,6 +145,23 @@
       transform: translateX(4px);
     }
   }
+
+  /* Acción secundaria: contorno claro y fondo translúcido. */
+  &.ghost {
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+
+    &:hover {
+      border-color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+  }
+}
+
+.hero-actions .hero-cta {
+  margin-top: 0;
 }
 
 /* Debajo de las diapositivas: el buscador, que no se mueve, y los controles del carrusel. */
@@ -666,6 +717,14 @@
   }
 
   .hero-marks {
+    display: none;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-art {
     display: none;
   }
 

@@ -5,92 +5,152 @@ import { Api } from '../../core/api';
 import { SearchHit, SearchableType } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { LabelPipe } from '../../shared/labels';
-import { PATHS } from '../../shared/paths';
+import { AUDIENCES, FEATURED_TOPICS } from '../../shared/site-map';
+import { VillaFeature } from '../community/villa-feature';
 
 const DETAIL_ROUTE: Record<SearchableType, string> = { initiatives: '/iniciativas', resources: '/recursos', courses: '/cursos' };
 
+/**
+ * Portada: después del carrusel, cuatro rutas por público, los temas de la vida cotidiana, la
+ * huerta comunitaria, lo último publicado y la investigación. Es la alternativa híbrida de la
+ * propuesta: se entra por una pregunta cotidiana o por una tarea académica.
+ */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DatePipe, LabelPipe, Icon],
+  imports: [RouterLink, DatePipe, LabelPipe, Icon, VillaFeature],
   template: `
-    <!-- Los tres caminos del portal, en orden -->
-    <section class="split" aria-labelledby="paths-title">
-      <header class="section-head">
-        <p class="eyebrow">Por dónde empezar</p>
-        <h2 id="paths-title">Tres caminos para explorar</h2>
-        <p>Cada uno reúne un tipo de contenido. Puedes pasar de uno a otro cuando quieras desde el menú.</p>
+    <!-- Accesos por público -->
+    <nav class="audiences" aria-label="Rutas por público">
+      <p class="audiences-label">Elige tu ruta</p>
+      <ul>
+        @for (audience of audiences; track audience.slug) {
+          <li>
+            <a [routerLink]="['/ruta', audience.slug]">
+              <span>{{ audience.title }}</span>
+              <app-icon name="arrow-up-right" />
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <!-- Temas -->
+    <section aria-labelledby="topics-title">
+      <header class="section-head row">
+        <div>
+          <p class="eyebrow">Encuentra tu tema</p>
+          <h2 id="topics-title">Información para la vida cotidiana</h2>
+          <p>Explora por interés, etapa de vida o necesidades de aprendizaje.</p>
+        </div>
+        <a class="button secondary" routerLink="/temas">Todos los temas<app-icon name="arrow-right" /></a>
       </header>
 
-      <div>
-        <ol class="index-list">
-          @for (path of paths; track path.route; let index = $index) {
-            <li>
-              <a class="index-row" [routerLink]="path.route">
-                <span class="index-num" aria-hidden="true">0{{ index + 1 }}</span>
-                <span>
-                  <h3><app-icon [name]="path.icon" />{{ path.title }}</h3>
-                  <p>{{ path.text }}</p>
-                  <p class="index-keys">{{ path.keys }}</p>
-                </span>
-                <span class="index-go">{{ path.action }}<app-icon name="arrow-right" /></span>
-              </a>
-            </li>
-          }
-        </ol>
-
-        <a class="aula" href="https://virtual.ucaldas.edu.co" target="_blank" rel="noopener">
-          <app-icon name="monitor-play" />
-          <span><strong>¿Ya estás inscrito en un curso?</strong> Entra directo a tu aula en UCaldas Virtual.</span>
-          <span>Ir al aula virtual<span class="visually-hidden"> (se abre en otra pestaña)</span><app-icon name="arrow-up-right" /></span>
-        </a>
-      </div>
+      <ul class="topic-cards">
+        @for (topic of topics; track topic.slug; let index = $index) {
+          <li class="topic-card">
+            <div class="topic-visual" aria-hidden="true">
+              <span class="topic-icon"><app-icon [name]="topic.icon" /></span>
+              <span class="topic-num">0{{ index + 1 }}</span>
+            </div>
+            <div class="topic-body">
+              <h3><a [routerLink]="['/temas', topic.slug]">{{ topic.title }}</a></h3>
+              <p>{{ topic.text }}</p>
+              <span class="topic-go" aria-hidden="true">Explorar<app-icon name="arrow-right" /></span>
+            </div>
+          </li>
+        }
+      </ul>
     </section>
 
-    @if (recent().length) {
-      <section aria-labelledby="recent-title">
-        <header class="section-head">
-          <p class="eyebrow">Novedades</p>
-          <h2 id="recent-title">Publicado recientemente</h2>
-        </header>
-        <ul class="cards">
+    <!-- Voces del territorio -->
+    <app-villa-feature />
+
+    <!-- Aprender y compartir -->
+    <section aria-labelledby="learn-title">
+      <header class="section-head row">
+        <div>
+          <p class="eyebrow">Aprender y compartir</p>
+          <h2 id="learn-title">Recursos para diferentes miradas</h2>
+          <p>Lo último que el Centro publicó, revisado por su equipo docente.</p>
+        </div>
+        <a class="button secondary" routerLink="/recursos">Biblioteca de recursos<app-icon name="arrow-right" /></a>
+      </header>
+
+      @if (recent().length) {
+        <ul class="resource-rows">
           @for (hit of recent(); track hit.type + hit.id) {
-            <li class="card">
+            <li>
               <p class="meta">{{ hit.type | label }} · {{ hit.publishedAt | date: 'dd/MM/yyyy' }}</p>
               <h3><a [routerLink]="[route(hit), hit.id]">{{ hit.title }}</a></h3>
               <p>{{ hit.excerpt }}</p>
             </li>
           }
         </ul>
-      </section>
-    }
+      }
 
-    <!-- Compromisos del Centro -->
-    <section class="pillars" aria-labelledby="pillars-title">
-      <h2 id="pillars-title">Cómo trabajamos</h2>
-      <div>
-        <app-icon name="mountain" />
-        <h3>Compromiso territorial</h3>
-        <p>Articulación permanente con los municipios de Caldas para atender necesidades reales de salud comunitaria.</p>
-      </div>
-      <div>
-        <app-icon name="shield-check" />
-        <h3>Rigor académico</h3>
-        <p>Contenidos revisados y validados por el equipo docente de la Facultad de Ciencias para la Salud.</p>
-      </div>
-      <div>
-        <app-icon name="book-open-check" />
-        <h3>Acceso abierto</h3>
-        <p>Apropiación social del conocimiento para transformar la calidad de vida de las poblaciones.</p>
-      </div>
+      <a class="study-strip" routerLink="/ruta/estudiantes">
+        <span class="study-icon" aria-hidden="true"><app-icon name="sparkles" /></span>
+        <span>
+          <strong>¿Estudias en la Facultad?</strong>
+          Encuentra el material de tus cursos ordenado por tema y pregúntale al asistente de estudio con IA.
+        </span>
+        <span class="study-go">Empezar<app-icon name="arrow-right" /></span>
+      </a>
+    </section>
+
+    <!-- Investigación y colaboración -->
+    <section aria-labelledby="research-title">
+      <header class="section-head row">
+        <div>
+          <p class="eyebrow">Investigación y colaboración</p>
+          <h2 id="research-title">Conoce qué se está haciendo</h2>
+          <p>Proyectos, producción científica y espacios de encuentro.</p>
+        </div>
+        <a class="button secondary" routerLink="/iniciativas">Investigación y proyectos<app-icon name="arrow-right" /></a>
+      </header>
+
+      <ul class="news-rows">
+        @for (row of news; track row.title) {
+          <li>
+            <strong>{{ row.title }}</strong>
+            <p>{{ row.text }}</p>
+            <a [routerLink]="row.route" [fragment]="row.fragment">{{ row.action }}<app-icon name="arrow-right" /></a>
+          </li>
+        }
+      </ul>
     </section>
   `,
 })
 export class Home {
   private readonly api = inject(Api);
 
-  protected readonly paths = PATHS;
-
+  protected readonly audiences = AUDIENCES;
+  protected readonly topics = FEATURED_TOPICS;
   protected readonly recent = signal<SearchHit[]>([]);
+
+  protected readonly news = [
+    {
+      title: 'Todos los proyectos',
+      text: 'Iniciativas de investigación y proyección con sus territorios, tipos y resultados.',
+      action: 'Explorar proyectos',
+      route: '/iniciativas',
+      fragment: 'proyectos',
+    },
+    {
+      title: 'Resultados para la comunidad',
+      text: 'Publicaciones y tesis acompañadas de resúmenes comprensibles y materiales de apropiación social.',
+      action: 'Ver resultados',
+      route: '/iniciativas',
+      fragment: 'resultados',
+    },
+    {
+      title: 'Actualidad y agenda',
+      text: 'Próximas actividades del Centro. Aquí se publicarán únicamente eventos confirmados.',
+      action: 'Ver agenda',
+      route: '/quienes-somos',
+      fragment: 'agenda',
+    },
+  ];
 
   constructor() {
     // Lo ultimo publicado, de cualquier tipo: la busqueda sin texto ordena por fecha de publicacion.

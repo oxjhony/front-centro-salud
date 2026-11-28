@@ -39,7 +39,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
   /* Lo que recibe el foco nunca queda tapado por la cabecera fija ni por la barra inferior (WCAG 2.4.11). */
-  scroll-padding-top: calc(var(--uc-alto-cabecera) + 20px);
+  scroll-padding-top: calc(var(--uc-alto-cabecera) + var(--uc-alto-menu) + 20px);
   scroll-padding-bottom: calc(var(--uc-alto-barra) + 20px);
 }
 

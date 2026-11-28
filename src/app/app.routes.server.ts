@@ -8,6 +8,13 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Server },
   { path: 'buscar', renderMode: RenderMode.Server },
+  { path: 'temas', renderMode: RenderMode.Server },
+  { path: 'temas/:slug', renderMode: RenderMode.Server },
+  { path: 'aprender', renderMode: RenderMode.Server },
+  { path: 'comunidad', renderMode: RenderMode.Server },
+  { path: 'comunidad/villa-juanita', renderMode: RenderMode.Server },
+  { path: 'orientacion', renderMode: RenderMode.Server },
+  { path: 'ruta/:slug', renderMode: RenderMode.Server },
   { path: 'iniciativas', renderMode: RenderMode.Server },
   { path: 'iniciativas/:id', renderMode: RenderMode.Server },
   { path: 'recursos', renderMode: RenderMode.Server },

@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, OnInit, PLATFORM_ID, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Api } from './core/api';
@@ -10,8 +11,10 @@ import { ADMIN_PERMISSIONS, Permission } from './core/models';
 import { Breadcrumbs } from './shared/breadcrumbs';
 import { HeroSlider } from './shared/hero-slider';
 import { Icon } from './shared/icon';
+import { MainNav } from './shared/main-nav';
 import { Reveal } from './shared/reveal';
 import { ScrollReveal } from './shared/scroll-reveal';
+import { AUDIENCES, AULA_VIRTUAL, SECTIONS } from './shared/site-map';
 
 /** Permisos que abren alguna vista del espacio de trabajo. */
 const WORKSPACE_PERMISSIONS: string[] = [
@@ -23,12 +26,9 @@ const WORKSPACE_PERMISSIONS: string[] = [
   ...ADMIN_PERMISSIONS,
 ];
 
-/** Paginas publicas que abren con el carrusel de bienvenida. Las fichas de detalle no lo llevan. */
-const HERO_PATHS = ['/', '/iniciativas', '/recursos', '/cursos', '/quienes-somos', '/nuestro-equipo'];
-
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Breadcrumbs, HeroSlider, Icon, Reveal, ScrollReveal],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule, Breadcrumbs, HeroSlider, Icon, MainNav, Reveal, ScrollReveal],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -46,6 +46,12 @@ export class App implements OnInit {
   protected readonly adminPermissions = ADMIN_PERMISSIONS;
   protected readonly hasWorkspace = computed(() => this.auth.canAny(WORKSPACE_PERMISSIONS));
 
+  protected readonly sections = SECTIONS;
+  protected readonly audiences = AUDIENCES;
+  protected readonly aula = AULA_VIRTUAL;
+  /** Lo que se escribe en el buscador de la cabecera. */
+  protected query = '';
+
   /** Notificaciones sin leer, como la campana de Moodle. */
   protected readonly unread = signal(0);
   /** Una marca por valor: cuando el numero cambia, el pulso de la campana vuelve a empezar. */
@@ -56,7 +62,7 @@ export class App implements OnInit {
   /** Ruta de la ultima pagina visitada, sin parametros; `null` antes de la primera navegacion. */
   private readonly path = signal<string | null>(null);
 
-  protected readonly showHero = computed(() => HERO_PATHS.includes(this.path() ?? ''));
+  /** Solo la portada abre con el carrusel de bienvenida; cada seccion tiene su propia cabecera. */
   protected readonly isHome = computed(() => this.path() === '/');
 
   constructor() {
@@ -134,6 +140,12 @@ export class App implements OnInit {
     } catch {
       this.unread.set(0);
     }
+  }
+
+  /** El buscador de la cabecera lleva a la busqueda unica del portal. */
+  protected search(): void {
+    void this.router.navigate(['/buscar'], { queryParams: { q: this.query.trim() || null } });
+    this.query = '';
   }
 
   protected async logout(): Promise<void> {

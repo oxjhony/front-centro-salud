@@ -1,65 +1,104 @@
 import { afterNextRender, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Art } from './art';
 import { Icon } from './icon';
-import { PATHS } from './paths';
+import { ArtName } from './site-map';
 
 /** Cada cuanto avanza sola la diapositiva. */
 const SLIDE_MS = 7000;
 
+interface Slide {
+  eyebrow: string;
+  /** Titular; la parte en `em` va en dorado. */
+  title: string;
+  em: string;
+  lead: string;
+  art: ArtName;
+  cta: { label: string; route: string };
+  alt?: { label: string; route: string };
+}
+
+/** Lo que la portada destaca, en el orden de la propuesta: el portal, los temas, aprender y el territorio. */
+const SLIDES: Slide[] = [
+  {
+    eyebrow: 'Desde el territorio hacia el conocimiento',
+    title: 'Salud pública',
+    em: 'para todos',
+    lead: 'Un espacio para aprender, compartir saberes y conocer el trabajo con nuestras comunidades de Caldas.',
+    art: 'community',
+    cta: { label: 'Explorar temas de salud', route: '/temas' },
+    alt: { label: 'Conocer proyectos comunitarios', route: '/comunidad' },
+  },
+  {
+    eyebrow: 'Temas de salud',
+    title: 'Información para la',
+    em: 'vida cotidiana',
+    lead: 'Salud mental, familia y etapas de vida, cuidados, medicamentos, ambiente y más: explora por interés o por etapa de vida.',
+    art: 'mental',
+    cta: { label: 'Ver todos los temas', route: '/temas' },
+    alt: { label: 'Elegir mi ruta', route: '/ruta/comunidad-y-familias' },
+  },
+  {
+    eyebrow: 'Aprender',
+    title: 'Estudia con',
+    em: 'todo a la mano',
+    lead: 'La biblioteca del Centro, los cursos y el material de clase ordenado por tema, con un asistente de estudio con IA.',
+    art: 'learn',
+    cta: { label: 'Ir a Aprender', route: '/aprender' },
+    alt: { label: 'Soy estudiante', route: '/ruta/estudiantes' },
+  },
+  {
+    eyebrow: 'Voces del territorio',
+    title: 'Huerta',
+    em: 'Villa Juanita',
+    lead: 'Sembrar, compartir saberes y recordar cómo empezó nuestra huerta.',
+    art: 'garden',
+    cta: { label: 'Conocer el proyecto', route: '/comunidad/villa-juanita' },
+    alt: { label: 'Comunidad y territorio', route: '/comunidad' },
+  },
+];
+
 /**
- * Carrusel de bienvenida a todo el ancho: el portal y sus tres caminos, y la accion principal,
- * buscar. Vive fuera de las rutas, asi que no se reinicia al pasar de una pagina publica a otra.
+ * Carrusel de bienvenida a todo el ancho, con una ilustración por diapositiva, y la acción
+ * principal, buscar, que no se mueve. Solo abre la portada.
  */
 @Component({
   selector: 'app-hero-slider',
-  imports: [RouterLink, FormsModule, Icon],
+  imports: [RouterLink, FormsModule, Art, Icon],
   template: `
-    <section class="hero on-dark" aria-roledescription="carrusel" aria-label="Destacados del portal">
+    <section class="hero on-dark" [class.paused]="paused()" aria-roledescription="carrusel" aria-label="Destacados del portal">
       <div class="hero-marks" aria-hidden="true"><span></span><span></span><span></span></div>
 
       <div class="hero-viewport" [attr.aria-live]="playing() ? 'off' : 'polite'">
         <div class="hero-track" [style.transform]="'translateX(-' + slide() * 100 + '%)'">
-          <div
-            class="hero-slide"
-            role="group"
-            aria-roledescription="diapositiva"
-            [attr.aria-label]="'1 de ' + slideCount"
-            [class.active]="slide() === 0"
-            [attr.inert]="slide() === 0 ? null : ''"
-          >
-            <div class="wrap">
-              <div class="hero-text">
-                <p class="eyebrow">Universidad de Caldas · Facultad de Ciencias para la Salud</p>
-                @if (main()) {
-                  <h1>Centro Virtual de <em>Salud Pública</em></h1>
-                } @else {
-                  <h2 class="hero-title">Centro Virtual de <em>Salud Pública</em></h2>
-                }
-                <p class="lead">
-                  Un solo lugar para encontrar las experiencias, los recursos y la oferta de formación en salud pública de
-                  la Universidad de Caldas y sus territorios.
-                </p>
-                <a class="hero-cta" routerLink="/quienes-somos">Conoce quiénes somos<app-icon name="arrow-right" /></a>
-              </div>
-            </div>
-          </div>
-
-          @for (path of paths; track path.route; let index = $index) {
+          @for (item of slides; track item.art; let index = $index) {
             <div
               class="hero-slide"
               role="group"
               aria-roledescription="diapositiva"
-              [attr.aria-label]="index + 2 + ' de ' + slideCount"
-              [class.active]="slide() === index + 1"
-              [attr.inert]="slide() === index + 1 ? null : ''"
+              [attr.aria-label]="index + 1 + ' de ' + slideCount"
+              [class.active]="slide() === index"
+              [attr.inert]="slide() === index ? null : ''"
             >
-              <div class="wrap">
+              <div class="wrap hero-grid">
                 <div class="hero-text">
-                  <p class="eyebrow">{{ path.keys }}</p>
-                  <h2 class="hero-title"><em>{{ path.title }}</em></h2>
-                  <p class="lead">{{ path.text }}</p>
-                  <a class="hero-cta" [routerLink]="path.route">{{ path.action }}<app-icon name="arrow-right" /></a>
+                  <p class="eyebrow">{{ item.eyebrow }}</p>
+                  @if (main() && index === 0) {
+                    <h1>{{ item.title }} <em>{{ item.em }}</em></h1>
+                  } @else {
+                    <h2 class="hero-title">{{ item.title }} <em>{{ item.em }}</em></h2>
+                  }
+                  <p class="lead">{{ item.lead }}</p>
+                  <p class="hero-actions">
+                    <a class="hero-cta" [routerLink]="item.cta.route">{{ item.cta.label }}<app-icon name="arrow-right" /></a>
+                    @if (item.alt; as alt) {
+                      <a class="hero-cta ghost" [routerLink]="alt.route">{{ alt.label }}</a>
+                    }
+                  </p>
+                </div>
+                <div class="hero-art">
+                  <app-art [name]="item.art" />
                 </div>
               </div>
             </div>
@@ -70,10 +109,10 @@ const SLIDE_MS = 7000;
       <div class="wrap hero-foot">
         <div>
           <form class="search-hero" role="search" (ngSubmit)="search()">
-            <label for="hero-q">¿Qué estás buscando?</label>
+            <label for="hero-q">¿Qué te gustaría encontrar?</label>
             <div class="search-hero-box">
               <app-icon name="search" />
-              <input id="hero-q" name="q" type="search" placeholder="Ej.: vacunación" [(ngModel)]="query" />
+              <input id="hero-q" name="q" type="search" placeholder="Ej.: salud mental, huerta, autocuidado" [(ngModel)]="query" />
               <button type="submit">Buscar</button>
             </div>
           </form>
@@ -103,7 +142,7 @@ const SLIDE_MS = 7000;
           <button type="button" aria-label="Diapositiva siguiente" (click)="go(slide() + 1)"><app-icon name="chevron-right" /></button>
           <button
             type="button"
-            [attr.aria-label]="paused() ? 'Reanudar el carrusel' : 'Pausar el carrusel'"
+            [attr.aria-label]="paused() ? 'Reanudar el carrusel y las animaciones' : 'Pausar el carrusel y las animaciones'"
             (click)="paused.set(!paused())"
           >
             <app-icon [name]="paused() ? 'play' : 'pause'" />
@@ -116,17 +155,17 @@ const SLIDE_MS = 7000;
 export class HeroSlider {
   private readonly router = inject(Router);
 
-  /** En la portada el titular de la primera diapositiva es el h1 de la pagina; en las demas, no. */
+  /** En la portada el titular de la primera diapositiva es el h1 de la pagina. */
   readonly main = input(false);
 
-  protected readonly paths = PATHS;
-  protected readonly slideCount = PATHS.length + 1;
+  protected readonly slides = SLIDES;
+  protected readonly slideCount = SLIDES.length;
   protected readonly dots = Array.from({ length: this.slideCount }, (_, index) => index);
   protected readonly slide = signal(0);
+  /** El boton de pausa (WCAG 2.2.2) detiene el carrusel y tambien el movimiento de las ilustraciones. */
   protected readonly paused = signal(false);
-  /** Avanza solo; el boton de pausa (WCAG 2.2.2) es lo unico que lo detiene. */
   protected readonly playing = computed(() => !this.paused());
-  protected readonly suggestions = ['Vacunación', 'Salud mental', 'Riosucio'];
+  protected readonly suggestions = ['Salud mental', 'Vacunación', 'Huerta'];
   protected query = '';
 
   private timer?: ReturnType<typeof setInterval>;
