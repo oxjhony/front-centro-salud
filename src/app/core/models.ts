@@ -434,18 +434,6 @@ export interface DocumentChatAnswer {
   generated: boolean;
   locations: DocumentLocation[];
   documents: FoundDocument[];
-  /** Bitacora del servidor (solo fuera de produccion). */
-  trace?: ChatTraceEvent[];
-}
-
-/** Un paso que dio el servidor al preparar la respuesta, con lo que tardo. */
-export interface ChatTraceEvent {
-  /** Milisegundos desde que empezo la pregunta. */
-  at: number;
-  /** Milisegundos desde el paso anterior. */
-  ms: number;
-  step: string;
-  detail?: string;
 }
 
 /** Permisos que dan acceso al panel de administracion (basta uno). */

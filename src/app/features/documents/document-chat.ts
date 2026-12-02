@@ -2,7 +2,7 @@ import { Component, computed, ElementRef, inject, signal, viewChild } from '@ang
 import { FormsModule } from '@angular/forms';
 import { Api, errorMessage } from '../../core/api';
 import { AuthService } from '../../core/auth';
-import { ChatTraceEvent, DocumentChatAnswer, DocumentLocation, FoundDocument } from '../../core/models';
+import { DocumentChatAnswer, DocumentLocation, FoundDocument } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { renderDocument } from './document-render';
 import { PdfTarget, PdfViewer } from './pdf-viewer';
@@ -163,6 +163,7 @@ function citeParts(text: string, locations: number): Part[] {
               </button>
             </div>
           </form>
+          <p class="edu-note">Herramienta de estudio: responde con los documentos cargados y puede equivocarse. Verifica en la fuente. No reemplaza la orientación de un profesional de la salud.</p>
 
         </div>
 
@@ -224,35 +225,17 @@ function citeParts(text: string, locations: number): Part[] {
           </aside>
         }
       </div>
-
-      @if (traceStarted()) {
-        <section class="debug" [class.wide]="panel() !== null || pdf() !== null" aria-label="Depuración: qué está haciendo el asistente">
-          <header class="debug-head">
-            <strong>Depuración</strong>
-            <span class="debug-clock" [class.running]="busy()">{{ busy() ? 'en curso' : 'terminado' }} · {{ seconds(elapsed()) }}</span>
-            <button type="button" class="debug-toggle" (click)="debugOpen.set(!debugOpen())" [attr.aria-expanded]="debugOpen()">
-              {{ debugOpen() ? 'Ocultar' : 'Mostrar' }}
-            </button>
-          </header>
-          @if (debugOpen()) {
-            <ol class="debug-log" #debugLog>
-              @for (event of lastEvents(); track event.at + event.step) {
-                <li [class.slow]="event.ms >= 2000" [class.bad]="event.step.startsWith('FALLÓ') || event.step.startsWith('Terminó con error')">
-                  <span class="t">+{{ seconds(event.at) }}</span>
-                  <span class="s">{{ event.step }}@if (event.detail) { <em>— {{ event.detail }}</em> }</span>
-                  <span class="d">{{ seconds(event.ms) }}</span>
-                </li>
-              }
-              @if (busy()) {
-                <li class="wait"><span class="t">+{{ seconds(elapsed()) }}</span><span class="s">esperando al servidor…</span><span class="d">{{ seconds(sinceLast()) }}</span></li>
-              }
-            </ol>
-          }
-        </section>
-      }
     </section>
   `,
   styles: `
+    .edu-note {
+      margin: 8px 4px 0;
+      color: var(--uc-texto-suave, #5a5a5a);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
     :host {
       display: block;
     }
@@ -564,101 +547,6 @@ function citeParts(text: string, locations: number): Part[] {
 
     .icon-only {
       padding: 10px 13px;
-    }
-
-    /* ------------------------------------------------------ Cuadro de depuración */
-    .debug {
-      max-width: 880px;
-      margin: 18px auto 0;
-      border-radius: var(--uc-radio);
-      background: #0f1f1a;
-      color: #cfe9dc;
-      font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-      font-size: 0.9rem;
-      overflow: hidden;
-    }
-
-    .debug.wide {
-      max-width: none;
-    }
-
-    .debug-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 14px;
-      background: #16302a;
-
-      strong {
-        color: var(--uc-dorado-vivo);
-      }
-    }
-
-    .debug-clock {
-      margin-left: auto;
-      color: #8fb9a6;
-
-      &.running {
-        color: var(--uc-dorado-vivo);
-      }
-    }
-
-    .debug-toggle {
-      padding: 2px 10px;
-      border: 1px solid #3c6b5a;
-      border-radius: var(--uc-radio-pill);
-      background: transparent;
-      color: #cfe9dc;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .debug-log {
-      display: grid;
-      gap: 2px;
-      margin: 0;
-      padding: 12px 16px;
-      min-height: 280px;
-      overflow-y: auto;
-      list-style: none;
-
-      li {
-        display: grid;
-        grid-template-columns: 4.5em minmax(0, 1fr) 4.5em;
-        gap: 10px;
-      }
-
-      .t,
-      .d {
-        color: #6f9d89;
-      }
-
-      .d {
-        text-align: right;
-      }
-
-      .s {
-        overflow-wrap: anywhere;
-      }
-
-      em {
-        color: #9cc7b3;
-        font-style: normal;
-      }
-
-      .slow .d {
-        color: var(--uc-dorado-vivo);
-        font-weight: 700;
-      }
-
-      .bad .s {
-        color: #ff9b9b;
-        font-weight: 700;
-      }
-
-      .wait .s {
-        color: var(--uc-dorado-vivo);
-      }
     }
 
     /* ------------------------------------------------- Panel de documentos (derecha) */
@@ -989,14 +877,8 @@ export class DocumentChat {
 
   protected readonly messages = signal<Message[]>([]);
   protected readonly busy = signal(false);
-  protected readonly trace = signal<ChatTraceEvent[]>([]);
-  protected readonly traceStarted = signal(false);
-  protected readonly debugOpen = signal(true);
-  protected readonly elapsed = signal(0);
   protected readonly panel = signal<Panel | null>(null);
   protected readonly pdf = signal<PdfView | null>(null);
-  /** Solo los últimos 50 registros: el cuadro se expande con ellos, sin volverse gigante. */
-  protected readonly lastEvents = computed(() => this.trace().slice(-50));
   protected readonly firstName = computed(() => this.auth.user()?.displayName.split(/\s+/)[0] ?? '');
 
   protected readonly activeDocument = computed(() => {
@@ -1035,56 +917,15 @@ export class DocumentChat {
     this.question = '';
     this.push({ from: 'student', text: question });
     this.busy.set(true);
-    const traceId = crypto.randomUUID();
-    const stop = this.watch(traceId);
     try {
-      const answer = await this.api.askDocuments(question, traceId);
-      if (answer.trace) this.trace.set(answer.trace);
+      const answer = await this.api.askDocuments(question);
       this.push({ from: 'assistant', text: answer.answer, parts: citeParts(answer.answer, answer.locations.length), answer });
     } catch (error) {
       this.push({ from: 'assistant', text: errorMessage(error), failed: true });
     } finally {
-      stop();
       this.busy.set(false);
       this.scrollChat();
     }
-  }
-
-  /** Mientras la respuesta se prepara: cuenta el tiempo y pide la bitácora al servidor cada 700 ms. */
-  private watch(traceId: string): () => void {
-    const started = Date.now();
-    this.trace.set([]);
-    this.traceStarted.set(true);
-    this.elapsed.set(0);
-    let polling = false;
-    const tick = setInterval(() => this.elapsed.set(Date.now() - started), 200);
-    const poll = setInterval(async () => {
-      if (polling) return;
-      polling = true;
-      try {
-        const { events } = await this.api.documentChatTrace(traceId);
-        if (events.length >= this.trace().length) this.trace.set(events);
-      } catch {
-        // El cuadro de depuración nunca debe estorbar a la respuesta.
-      } finally {
-        polling = false;
-      }
-    }, 700);
-    return () => {
-      clearInterval(tick);
-      clearInterval(poll);
-      this.elapsed.set(Date.now() - started);
-    };
-  }
-
-  protected seconds(ms: number): string {
-    return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
-  }
-
-  /** Tiempo desde el último paso registrado: lo que lleva esperando el paso en curso. */
-  protected sinceLast(): number {
-    const last = this.trace().at(-1);
-    return Math.max(0, this.elapsed() - (last?.at ?? 0));
   }
 
   /** Abre los documentos de una respuesta, con el primer subrayado a la vista. */
@@ -1138,8 +979,6 @@ export class DocumentChat {
     this.messages.set([]);
     this.panel.set(null);
     this.pdf.set(null);
-    this.trace.set([]);
-    this.traceStarted.set(false);
     this.question = '';
   }
 

@@ -8,7 +8,6 @@ import {
   Catalogs,
   CourseDetail,
   CourseInput,
-  ChatTraceEvent,
   CourseSummary,
   DocumentChatAnswer,
   GuideAnswer,
@@ -128,9 +127,7 @@ export class Api {
 
   // --- Guia de estudio con IA
   askGuide = (question: string, mode: GuideMode) => this.post<GuideAnswer>('/study-guide/ask', { question, mode });
-  askDocuments = (question: string, traceId?: string) =>
-    this.post<DocumentChatAnswer>('/document-chat/ask', { question, traceId });
-  documentChatTrace = (traceId: string) => this.get<{ events: ChatTraceEvent[] }>(`/document-chat/trace/${traceId}`);
+  askDocuments = (question: string) => this.post<DocumentChatAnswer>('/document-chat/ask', { question });
 
   // --- Clasificacion del material de Moodle
   materialsOverview = () => this.get<MaterialsOverview>('/materials/review');
