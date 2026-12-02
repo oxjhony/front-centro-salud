@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth';
 import { GuideAnswer, GuideMode, GuideSource } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { LabelPipe } from '../../shared/labels';
+import { QuizCard, QuizMove } from './quiz-card';
 
 interface ModeOption {
   value: GuideMode;
@@ -46,6 +47,8 @@ interface Message {
   text: string;
   answer?: GuideAnswer;
   failed?: boolean;
+  /** Tema que pidió el estudiante: sirve para repetir el repaso con otras preguntas. */
+  topic?: string;
 }
 
 const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
@@ -60,9 +63,10 @@ const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
  */
 @Component({
   selector: 'app-study-guide',
-  imports: [FormsModule, RouterLink, Icon, LabelPipe],
+  imports: [FormsModule, RouterLink, Icon, LabelPipe, QuizCard],
   template: `
     <section class="guide">
+      @if (messages().length === 0) {
       <header class="guide-head">
         <span class="orb" aria-hidden="true">
           <span class="ring"></span><span class="ring"></span>
@@ -75,6 +79,7 @@ const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
           <!-- Nota de trabajo para la presentación: quitar cuando el RAG esté listo. -->
         </div>
       </header>
+      }
 
       <fieldset class="modes">
         <legend class="visually-hidden">Cómo quieres estudiar</legend>
@@ -108,12 +113,22 @@ const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
               <p>{{ message.text }}</p>
             </div>
           } @else {
-            <article class="msg msg-guide" [class.failed]="message.failed">
+            <article class="msg msg-guide" [class.failed]="message.failed" [class.has-quiz]="!!message.answer?.quiz" [attr.data-msg]="message.id">
               <span class="avatar" aria-hidden="true"><app-icon name="sparkles" /></span>
               <div class="msg-body">
                 <p class="answer">{{ message.text }}</p>
+                @if (message.answer?.quiz; as quiz) {
+                  <app-quiz-card
+                    [attr.data-quiz]="message.id"
+                    [questions]="quiz"
+                    [sources]="message.answer!.sources"
+                    [topic]="message.topic ?? ''"
+                    (again)="send(message.topic ?? '', 'quiz')"
+                    (moved)="onQuizMoved(message.id, $event)"
+                  />
+                }
                 @if (message.answer; as answer) {
-                  @if (answer.sources.length > 0) {
+                  @if (answer.sources.length > 0 && (!answer.quiz || quizDone().has(message.id))) {
                     <p class="origin" [class.generated]="answer.generated">
                       {{ answer.generated ? 'Redactada con IA a partir del material' : 'Extractos del material publicado' }}
                     </p>
@@ -301,8 +316,8 @@ const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
       display: flex;
       flex-direction: column;
       gap: 18px;
-      min-height: 320px;
-      max-height: min(62vh, 640px);
+      min-height: 280px;
+      max-height: clamp(300px, calc(100dvh - 275px), 720px);
       overflow-y: auto;
       padding: 24px;
       border-radius: var(--uc-radio-xl) var(--uc-radio-xl) 0 0;
@@ -376,6 +391,23 @@ const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
       display: flex;
       gap: 12px;
       align-items: flex-start;
+
+      /* El repaso necesita ancho para las opciones: ocupa toda la conversación. */
+      &.has-quiz {
+        align-self: stretch;
+        max-width: 100%;
+
+        .msg-body {
+          flex: 1 1 auto;
+          min-width: 0;
+          display: grid;
+          gap: 16px;
+        }
+
+        .answer {
+          font-weight: 600;
+        }
+      }
     }
 
     .avatar {
@@ -559,6 +591,17 @@ const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
         max-width: 100%;
       }
 
+      /* En el teléfono el repaso usa todo el ancho: sin avatar y con menos relleno. */
+      .msg-guide.has-quiz {
+        .avatar {
+          display: none;
+        }
+
+        .msg-body {
+          padding: 12px;
+        }
+      }
+
       .composer {
         flex-direction: column;
         align-items: stretch;
@@ -636,12 +679,15 @@ export class StudyGuide {
   private readonly api = inject(Api);
   private readonly auth = inject(AuthService);
   private readonly log = viewChild.required<ElementRef<HTMLElement>>('log');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly modes = MODES;
   protected readonly mode = signal<GuideMode>('ask');
   protected readonly current = computed(() => MODES.find((option) => option.value === this.mode()) ?? MODES[0]);
   protected readonly messages = signal<Message[]>([]);
   protected readonly busy = signal(false);
+  /** Repasos ya terminados: solo entonces se listan sus fuentes. */
+  protected readonly quizDone = signal<ReadonlySet<number>>(new Set());
   protected readonly firstName = computed(() => this.auth.user()?.displayName.split(/\s+/)[0] ?? '');
 
   protected question = '';
@@ -662,22 +708,21 @@ export class StudyGuide {
     void this.send();
   }
 
-  protected async send(text = this.question): Promise<void> {
+  protected async send(text = this.question, mode: GuideMode = this.mode()): Promise<void> {
     const question = text.trim();
     if (question.length < 3 || this.busy()) return;
 
-    const mode = this.mode();
     this.question = '';
     this.push({ from: 'student', mode, text: question });
+    this.showChat();
     this.busy.set(true);
     try {
       const answer = await this.api.askGuide(question, mode);
-      this.push({ from: 'guide', mode, text: answer.answer, answer });
+      this.push({ from: 'guide', mode, text: answer.answer, answer, topic: question });
     } catch (error) {
       this.push({ from: 'guide', mode, text: errorMessage(error), failed: true });
     } finally {
       this.busy.set(false);
-      this.scrollToEnd();
     }
   }
 
@@ -687,15 +732,50 @@ export class StudyGuide {
   }
 
   private push(message: Omit<Message, 'id'>): void {
-    this.messages.update((list) => [...list, { ...message, id: this.nextId++ }]);
-    this.scrollToEnd();
+    const id = this.nextId++;
+    this.messages.update((list) => [...list, { ...message, id }]);
+    // Una respuesta nueva se lee desde su primera linea; lo que escribe el estudiante, al final.
+    this.follow(message.from === 'guide' ? id : null, 'start');
   }
 
-  /** La conversacion sigue al ultimo mensaje, como cualquier chat. */
-  private scrollToEnd(): void {
+  /**
+   * Alinea la conversación justo debajo de la cabecera fija, para que el chat y el campo de texto quepan juntos
+   * en pantalla. Sin esto, quien baja la página para escribir deja la respuesta arriba, fuera de vista.
+   */
+  private showChat(): void {
+    setTimeout(() => {
+      const modes = this.host.nativeElement.querySelector<HTMLElement>('.modes');
+      if (!modes) return;
+      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uc-alto-cabecera')) || 76;
+      const top = modes.getBoundingClientRect().top + window.scrollY - header - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }, 60);
+  }
+
+  /** Lo que cambia dentro del repaso (comprobar, pasar de pregunta, ver el resultado) se mantiene a la vista. */
+  protected onQuizMoved(id: number, move: QuizMove): void {
+    if (move === 'result') this.quizDone.update((done) => new Set(done).add(id));
+    this.follow(id, move === 'feedback' ? 'end' : 'start', 'quiz');
+  }
+
+  /**
+   * Desplaza solo la conversacion, nunca la pagina. Con `start` el mensaje queda alineado arriba
+   * (si no cabe entero) para que no se pierda su comienzo; con `end` se muestra su parte final.
+   */
+  private follow(id: number | null, align: 'start' | 'end', kind: 'msg' | 'quiz' = 'msg'): void {
     setTimeout(() => {
       const log = this.log().nativeElement;
-      log.scrollTop = log.scrollHeight;
+      const target = id === null ? null : log.querySelector<HTMLElement>(`[data-${kind}="${id}"]`);
+      if (!target) {
+        log.scrollTop = log.scrollHeight;
+        return;
+      }
+      const box = log.getBoundingClientRect();
+      const top = target.getBoundingClientRect().top - box.top + log.scrollTop;
+      const bottom = top + target.offsetHeight;
+      const fits = target.offsetHeight + 24 <= log.clientHeight;
+      if (align === 'end' || fits) log.scrollTop = Math.max(0, bottom + 12 - log.clientHeight);
+      else log.scrollTop = Math.max(0, top - 12);
     });
   }
 }

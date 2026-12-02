@@ -392,12 +392,30 @@ export interface GuideSource {
   excerpt: string;
 }
 
+/** Una opcion de una pregunta de repaso, con la razon por la que es correcta o no. */
+export interface QuizOption {
+  text: string;
+  why: string;
+}
+
+/** Pregunta de opcion multiple del modo «Ponme a prueba». */
+export interface QuizQuestion {
+  question: string;
+  options: QuizOption[];
+  /** Posicion (desde 0) de la opcion correcta dentro de `options`. */
+  correct: number;
+  /** Numero (desde 1) de la fuente que respalda la respuesta, si se indico. */
+  source: number | null;
+}
+
 export interface GuideAnswer {
   mode: GuideMode;
   answer: string;
   /** true si la redacto el modelo de lenguaje; false si son extractos del material. */
   generated: boolean;
   sources: GuideSource[];
+  /** Preguntas para responder en pantalla; solo en el modo «Ponme a prueba». */
+  quiz?: QuizQuestion[];
 }
 
 /** Texto subrayado dentro de un documento: posiciones en el texto original y sección donde está. */
