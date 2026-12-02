@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo móvil de los cinco recorridos · Centro Virtual de Salud Pública</title>
+<style>
+/* Tipografías de la casa, servidas desde public/fonts (abrir este archivo desde la carpeta prototipo/) */
+@font-face{font-family:'Mona Sans Variable';font-weight:200 900;font-display:swap;src:url('../public/fonts/mona-sans-latin-wght-normal.woff2') format('woff2-variations')}
+@font-face{font-family:'Atkinson Hyperlegible Next Variable';font-weight:200 800;font-display:swap;src:url('../public/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations')}
+
+:root{
+  --verde:#064e3b;--verde-oscuro:#022c22;--esmeralda:#047857;--esmeralda-h:#065f46;
+  --menta:#ecfdf5;--menta-t:#d1fae5;--menta-b:#a7f3d0;
+  --dorado:#b45309;--dorado-vivo:#fbbf24;--dorado-texto:#92400e;--dorado-suave:#fef3c7;--dorado-borde:#fde68a;
+  --peligro:#b91c1c;--peligro-suave:#fef2f2;--peligro-borde:#fca5a5;
+  --exito:#15803d;--exito-suave:#f0fdf4;--exito-borde:#86efac;
+  --fondo:#fff;--alt:#f3f6f4;--borde:#dbe2de;--borde-firme:#6f867b;
+  --texto:#14241d;--suave:#4d5b55;
+  --titulos:'Mona Sans Variable','Atkinson Hyperlegible Next Variable',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --cuerpo:'Atkinson Hyperlegible Next Variable',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --pill:9999px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--alt);color:var(--texto);font-family:var(--cuerpo);line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--verde);color:#fff;padding:10px 16px;border-radius:var(--pill);z-index:20}
+.skip:focus{top:12px}
+
+/* ------------------------------------------------------------ marco de la página de revisión */
+.top{background:var(--verde-oscuro);color:#fff;padding:28px 24px 26px}
+.top .in{max-width:1180px;margin:0 auto}
+.kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dorado-vivo);font-weight:700}
+.top h1{font-family:var(--titulos);font-weight:800;font-size:clamp(26px,4vw,40px);line-height:1.1;margin:8px 0 8px;letter-spacing:-.01em}
+.top p{margin:0;max-width:760px;color:#c9e3d9}
+.wrap{max-width:1180px;margin:0 auto;padding:24px;display:grid;grid-template-columns:260px minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+
+/* ------------------------------------------------------------ selector de recorridos */
+.rutas{display:flex;flex-direction:column;gap:10px;position:sticky;top:16px}
+.ruta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;text-align:left;border:1.5px solid var(--borde);background:#fff;border-radius:20px;padding:12px 14px;transition:border-color .2s,background .2s,transform .2s}
+.ruta:hover{transform:translateY(-2px);border-color:var(--esmeralda)}
+.ruta[aria-selected=true]{background:var(--menta);border-color:var(--esmeralda)}
+.ruta .id{grid-row:span 2;align-self:center;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--titulos);font-weight:800;background:var(--menta-t);color:var(--verde)}
+.ruta[aria-selected=true] .id{background:var(--verde);color:#fff}
+.ruta b{font-family:var(--titulos);font-weight:750;font-size:15px}
+.ruta small{color:var(--suave);font-size:13px}
+.estado{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;border-radius:var(--pill);padding:2px 9px}
+.estado.ok{background:var(--exito-suave);color:#14532d;border:1px solid var(--exito-borde)}
+.estado.parte{background:var(--dorado-suave);color:var(--dorado-texto);border:1px solid var(--dorado-borde)}
+.estado.no{background:var(--peligro-suave);color:#991b1b;border:1px solid var(--peligro-borde)}
+
+/* ------------------------------------------------------------ teléfono */
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone{width:100%;max-width:390px;height:780px;background:#0b1511;border-radius:46px;padding:11px;position:relative}
+.screen{background:#fff;border-radius:36px;height:100%;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{display:flex;justify-content:space-between;align-items:center;padding:10px 24px 4px;font-size:12px;font-weight:700;flex:none}
+.status i{display:inline-block;width:64px;height:6px;border-radius:6px;background:#0b1511;opacity:.9}
+.appbar{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;border-bottom:1px solid var(--borde);flex:none}
+.appbar .mark{width:32px;height:32px;border-radius:10px;background:var(--verde);color:var(--dorado-vivo);display:grid;place-items:center}
+.appbar strong{font-family:var(--titulos);font-weight:800;font-size:14px;line-height:1.1;flex:1}
+.appbar strong small{display:block;font-weight:600;font-size:10.5px;color:var(--suave)}
+.circ{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--borde-firme);background:#fff;display:grid;place-items:center;flex:none}
+.body{flex:1;overflow-y:auto;padding:16px 16px 20px;scrollbar-width:thin}
+.body.slide{animation:entra .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--borde);background:#fff;flex:none;padding:6px 6px 14px}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--suave);padding:4px 0;border-radius:14px}
+.tabbar span.on{color:var(--verde)}
+.tabbar span.on svg{color:var(--dorado)}
+.tabbar svg,.circ svg,.mark svg{width:20px;height:20px}
+
+/* ------------------------------------------------------------ piezas dentro del teléfono */
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--dorado-texto);margin:0 0 4px}
+.h{font-family:var(--titulos);font-weight:800;font-size:22px;line-height:1.12;margin:0 0 8px;letter-spacing:-.01em}
+.p{margin:0 0 12px;color:var(--suave);font-size:14px}
+.crumbs{font-size:12px;color:var(--suave);margin:0 0 10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:var(--pill);border:2px solid var(--esmeralda);background:var(--esmeralda);color:#fff;font-weight:700;font-size:15px;padding:10px 18px;margin-top:10px;transition:background .2s,transform .2s}
+.btn:hover{background:var(--esmeralda-h);transform:translateY(-1px)}
+.btn.sec{background:#fff;color:var(--verde);border-color:var(--borde-firme)}
+.btn.sec:hover{background:var(--menta)}
+.btn.warn{background:#fff;color:#991b1b;border-color:var(--peligro)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.pulso:not([disabled]){animation:pulso 1.6s ease-out 3}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(251,191,36,.7)}100%{box-shadow:0 0 0 14px rgba(251,191,36,0)}}
+.field{display:block;margin:0 0 12px}
+.field>span{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.input{width:100%;min-height:46px;border:1.5px solid var(--borde-firme);border-radius:14px;padding:10px 14px;font:inherit;font-size:15px;background:#fff;color:var(--texto)}
+textarea.input{min-height:92px;resize:none}
+.search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--borde-firme);border-radius:var(--pill);padding:0 6px 0 16px;min-height:50px;background:#fff}
+.search span{flex:1;font-size:15px}
+.search .go{width:38px;height:38px;border-radius:50%;background:var(--verde);color:var(--dorado-vivo);display:grid;place-items:center;border:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:1.5px solid var(--borde-firme);background:#fff;border-radius:var(--pill);padding:6px 13px;font-size:13px;font-weight:600;min-height:36px}
+.chip[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.card{border:1.5px solid var(--borde);border-radius:22px;padding:14px;margin:0 0 10px;background:#fff}
+.card.alt{background:var(--alt);border-color:transparent}
+.card h4{margin:0 0 4px;font-family:var(--titulos);font-weight:750;font-size:15.5px;line-height:1.2}
+.card p{margin:0;font-size:13.5px;color:var(--suave)}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:11.5px;font-weight:700;border-radius:var(--pill);padding:3px 10px;background:var(--menta-t);color:var(--verde)}
+.tag.d{background:var(--dorado-suave);color:var(--dorado-texto)}
+.tag.r{background:var(--peligro-suave);color:#991b1b}
+.tag.g{background:var(--alt);color:var(--suave)}
+.hero{background:var(--verde-oscuro);color:#fff;border-radius:26px;padding:18px;margin:0 0 14px;position:relative;overflow:hidden}
+.hero .h{color:#fff}.hero .p{color:#c9e3d9}
+.hero svg.ecg{position:absolute;right:-6px;bottom:8px;width:150px;opacity:.35}
+.ecg path{stroke-dasharray:260;stroke-dashoffset:260;animation:trazo 2.8s linear infinite}
+@keyframes trazo{to{stroke-dashoffset:0}}
+.steps{display:flex;gap:6px;margin:0 0 14px}
+.steps i{flex:1;height:5px;border-radius:5px;background:var(--menta-t)}
+.steps i.on{background:var(--verde)}.steps i.now{background:var(--dorado-vivo)}
+.state{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;font-size:13px;font-weight:700;margin:0 0 12px}
+.state.ok{background:var(--exito-suave);color:#14532d;border:1px solid var(--exito-borde)}
+.state.wait{background:var(--dorado-suave);color:var(--dorado-texto);border:1px solid var(--dorado-borde)}
+.state.bad{background:var(--peligro-suave);color:#991b1b;border:1px solid var(--peligro-borde)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--borde-firme);border-radius:16px;margin:0 0 10px;text-align:left;background:#fff;width:100%}
+.check .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--borde-firme);display:grid;place-items:center;color:#fff;margin-top:1px}
+.check[aria-pressed=true]{border-color:var(--esmeralda);background:var(--menta)}
+.check[aria-pressed=true] .box{background:var(--esmeralda);border-color:var(--esmeralda)}
+.check span.t{font-size:13.5px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.kpi div{background:var(--alt);border-radius:18px;padding:12px}
+.kpi b{display:block;font-family:var(--titulos);font-weight:800;font-size:26px;line-height:1}
+.kpi small{font-size:12px;color:var(--suave)}
+.bar{height:10px;border-radius:10px;background:var(--menta-t);overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;height:100%;background:var(--esmeralda);border-radius:10px}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;align-items:center}
+.line{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:0 0 10px}
+.line i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--esmeralda);margin-top:5px}
+.line i.d{background:var(--dorado-vivo)}
+hr{border:0;border-top:1px solid var(--borde);margin:14px 0}
+
+/* ------------------------------------------------------------ panel lateral (qué valida cada paso) */
+.lado{display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border:1.5px solid var(--borde);border-radius:26px;padding:20px}
+.panel h2{font-family:var(--titulos);font-weight:800;font-size:20px;margin:0 0 4px;line-height:1.15}
+.panel .sub{margin:0 0 10px;color:var(--suave);font-size:14px}
+.panel h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dorado-texto);margin:16px 0 6px;font-weight:700}
+.panel ul{margin:0;padding-left:18px;font-size:14.5px}
+.panel li{margin:0 0 4px}
+.panel code{background:var(--alt);border-radius:6px;padding:1px 6px;font-size:13px}
+.nota-no{background:var(--dorado-suave);border:1px solid var(--dorado-borde);color:var(--dorado-texto);border-radius:18px;padding:12px 14px;font-size:14px}
+.nota-no.rojo{background:var(--peligro-suave);border-color:var(--peligro-borde);color:#991b1b}
+.mapa{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.mapa button{border:1.5px solid var(--borde-firme);background:#fff;border-radius:var(--pill);padding:7px 14px;font-size:13.5px;font-weight:650;min-height:40px;display:flex;align-items:center;gap:8px}
+.mapa button .n{width:22px;height:22px;border-radius:50%;background:var(--menta-t);color:var(--verde);display:grid;place-items:center;font-size:12px;font-weight:800}
+.mapa button[aria-current=step]{background:var(--verde);border-color:var(--verde);color:#fff}
+.mapa button[aria-current=step] .n{background:var(--dorado-vivo);color:var(--verde-oscuro)}
+.mapa button.hecho .n{background:var(--esmeralda);color:#fff}
+.nav{display:flex;gap:10px}
+.nav .btn{margin-top:0}
+.pie{max-width:1180px;margin:0 auto;padding:4px 24px 36px;color:var(--suave);font-size:13px}
+
+@media(max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,420px)}.rutas{grid-column:1/-1;position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.ruta{min-width:230px}.lado{grid-column:1/-1}}
+.wrap>*{min-width:0}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:14px}.top{padding:22px 16px}.nav{max-width:390px}.stage{order:2}.lado{order:3}.rutas{order:1}.phone{height:740px;border-radius:40px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ecg path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#telefono">Saltar al teléfono</a>
+
+<header class="top"><div class="in">
+  <div class="kick">Proyecto Integrador II · Universidad de Caldas</div>
+  <h1>Prototipo móvil de los cinco recorridos prioritarios</h1>
+  <p>Recorridos R1 a R5 de la Especificación Ejecutable (sección 5), a 390 px de ancho. Cada paso muestra la pantalla, quién actúa y qué criterio de aceptación comprueba. Los datos son de ejemplo.</p>
+</div></header>
+
+<main class="wrap" id="main">
+  <div class="rutas" role="tablist" aria-label="Recorridos" id="rutas"></div>
+
+  <section class="stage" aria-label="Teléfono">
+    <div class="phone" id="telefono">
+      <div class="screen">
+        <div class="status" aria-hidden="true"><span>9:41</span><i></i><span>5G ▮▮▮</span></div>
+        <div class="appbar">
+          <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+          <strong>Centro Virtual de Salud Pública<small>Universidad de Caldas</small></strong>
+          <span class="circ" id="circ" aria-hidden="true"></span>
+        </div>
+        <div class="body" id="pantalla" tabindex="-1" aria-live="polite"></div>
+        <div class="tabbar" id="tabbar" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="nav" style="width:100%;max-width:390px">
+      <button class="btn sec" id="atras" type="button">← Anterior</button>
+      <button class="btn" id="sigue" type="button">Siguiente →</button>
+    </div>
+  </section>
+
+  <aside class="lado" aria-label="Qué comprueba este paso">
+    <div class="panel"><h2 id="pTitulo"></h2><p class="sub" id="pActor"></p><ol class="mapa" id="mapa"></ol></div>
+    <div class="panel" id="pDetalle"></div>
+  </aside>
+</main>
+<p class="pie">Prototipo de revisión: no guarda ni envía datos. Los estados «En el producto» reflejan el tablero de avance del 30 de noviembre de 2026.</p>
+
+<script>
+'use strict';
+const I = {
+  casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+  lupa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  libro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 19V5.5"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+  campana:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  ecg:'<svg class="ecg" viewBox="0 0 150 60" fill="none"><path d="M0 34h42l8-22 12 40 10-30 6 12h72" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+const TABS = {
+  visitante:[['Inicio','casa'],['Buscar','lupa'],['Aprender','libro'],['Ingresar','user']],
+  sesion:[['Inicio','casa'],['Buscar','lupa'],['Aprender','libro'],['Mi área','user']]
+};
+const chip = (t, on) => `<button class="chip" type="button" aria-pressed="${on ? 'true' : 'false'}">${t}</button>`;
+const steps = (n, t) => `<div class="steps" aria-hidden="true">${Array.from({length:t},(_,i)=>`<i class="${i<n-1?'on':i===n-1?'now':''}"></i>`).join('')}</div>`;
+const sesion = (nombre, rol) => `<p class="crumbs">Sesión: <b>${nombre}</b> · ${rol}</p>`;
+
+/* ---------------------------------------------------------------------------------- recorridos */
+const RECORRIDOS = [
+{ id:'R1', nombre:'Descubrir conocimiento', actor:'Visitante', tabs:'visitante',
+  producto:{e:'ok', t:'Construido', rutas:['/','/buscar','/iniciativas/:id','/recursos/:id'], hecho:'Búsqueda única con filtros por tema, territorio y tipo; ficha pública y descarga autorizada según visibilidad.'},
+  pasos:[
+  { t:'Entra desde el móvil', tab:0, valida:['La portada carga y deja la búsqueda a la vista, sin sesión.','Un solo buscador por pantalla y un solo botón principal.'],
+    html:()=>`<div class="hero"><p class="eyebrow" style="color:#fbbf24">Salud pública para todos</p><h2 class="h">Encuentra información y recursos para cuidarte</h2><p class="p">Material revisado por la Universidad de Caldas.</p>${I.ecg}</div>
+      <div class="search"><span>¿Qué quieres saber?</span><button class="go" type="button" aria-label="Buscar" data-go="1">${I.lupa}</button></div>
+      <p class="eyebrow" style="margin-top:16px">Temas frecuentes</p><div class="chips">${chip('Salud mental')}${chip('Autocuidado')}${chip('Alimentación')}${chip('Familia')}</div>
+      <button class="btn pulso" type="button" data-go="1">Buscar «salud mental»</button>` },
+  { t:'Busca un tema y filtra', tab:1, valida:['Resultados paginados, ordenados por pertinencia.','Filtros combinados por territorio y tipo de recurso, con el estado visible.','Si no hay resultados: mensaje claro con sugerencias.'],
+    html:()=>`<h2 class="h">Resultados para «salud mental»</h2><p class="p">12 publicados · ordenados por pertinencia</p>
+      <p class="eyebrow">Territorio</p><div class="chips" data-single>${chip('Todos')}${chip('Manizales',1)}${chip('Caldas')}</div>
+      <p class="eyebrow">Tipo de recurso</p><div class="chips" data-single>${chip('Todos')}${chip('Guía',1)}${chip('Video')}${chip('Cartilla')}</div>
+      <div class="card"><h4>Salud mental y redes de apoyo</h4><p>Guía de lectura sencilla sobre bienestar emocional.</p><div class="meta"><span class="tag">Guía</span><span class="tag g">Manizales</span></div></div>
+      <div class="card"><h4>Salud mental en infancia y adolescencia</h4><p>Material para familias, cuidadores y maestros.</p><div class="meta"><span class="tag">Guía</span><span class="tag g">Caldas</span></div></div>
+      <button class="btn pulso" type="button" data-go="1">Abrir la primera iniciativa</button>` },
+  { t:'Abre una iniciativa', tab:1, valida:['Ficha pública con metadatos, estado editorial y contenido estructurado.','Migas de pan para volver sin perderse.'],
+    html:()=>`<p class="crumbs">Inicio › Resultados › <b>Salud mental y redes de apoyo</b></p>
+      <span class="tag">Publicada</span><h2 class="h" style="margin-top:8px">Salud mental y redes de apoyo</h2>
+      <p class="p">Una propuesta de lectura sencilla sobre bienestar emocional y cómo apoyarse en la familia, los amigos y los servicios del territorio.</p>
+      <div class="card alt"><div class="row"><span>Territorio</span><b>Manizales</b></div><hr style="margin:8px 0"><div class="row"><span>Tema</span><b>Salud mental</b></div><hr style="margin:8px 0"><div class="row"><span>Responsable</span><b>Salud Pública</b></div></div>
+      <h3 class="eyebrow" style="margin-top:14px">Material</h3>
+      <div class="card"><h4>Guía de redes de apoyo</h4><p>PDF · 1,2 MB · versión 2</p></div>
+      <button class="btn pulso" type="button" data-go="1">Ver el material</button>` },
+  { t:'Descarga el material autorizado', tab:1, valida:['Solo se descarga lo publicado; un recurso sin publicar no se ofrece.','Se muestra versión, formato y tamaño antes de descargar.'],
+    html:()=>`<p class="crumbs">Inicio › Resultados › Ficha › <b>Material</b></p>
+      <h2 class="h">Guía de redes de apoyo</h2><div class="state ok">${I.ok} Publicado · autorizado para descarga</div>
+      <div class="card"><div class="row"><span>Formato</span><b>PDF</b></div><div class="row"><span>Tamaño</span><b>1,2 MB</b></div><div class="row"><span>Versión</span><b>2</b></div></div>
+      <button class="btn" type="button" data-toast="Descarga iniciada (ejemplo)">Descargar PDF</button>
+      <button class="btn sec" type="button">Compartir enlace</button>
+      <div class="state wait" style="margin-top:14px">Un borrador o un recurso en revisión no aparece aquí.</div>` }
+]},
+{ id:'R2', nombre:'Publicar una iniciativa', actor:'Autor y revisor', tabs:'sesion',
+  producto:{e:'ok', t:'Construido', rutas:['/mis-iniciativas','/mis-iniciativas/nueva','/revision','/revision/:entityType/:id'], hecho:'Máquina de estados única, comentario obligatorio al devolver o rechazar, nadie revisa su propio contenido y cada transición queda en la bitácora.'},
+  pasos:[
+  { t:'El autor abre «Mis iniciativas»', tab:3, valida:['Cada iniciativa muestra su estado editorial.','La acción principal es crear una nueva.'],
+    html:()=>`${sesion('Laura Gómez','Autora')}<h2 class="h">Mis iniciativas</h2>
+      <div class="card"><h4>Huerta comunitaria Villa Juanita</h4><div class="meta"><span class="tag d">Borrador</span></div></div>
+      <div class="card"><h4>Pausas activas en el aula</h4><div class="meta"><span class="tag">Publicada</span></div></div>
+      <button class="btn pulso" type="button" data-go="1">+ Nueva iniciativa</button>` },
+  { t:'Completa los metadatos', tab:3, valida:['Validación por campo, con mensaje junto al campo.','Taxonomías (tema, territorio, población) elegidas de una lista.','El borrador se puede guardar sin enviarlo.'],
+    html:()=>`${steps(1,4)}<p class="eyebrow">Paso 1 de 4 · Datos básicos</p><h2 class="h">Nueva iniciativa</h2>
+      <label class="field"><span>Título</span><input class="input" value="Huerta comunitaria Villa Juanita"></label>
+      <label class="field"><span>Resumen</span><textarea class="input">Memoria, siembra y salud mental con personas mayores.</textarea></label>
+      <p class="eyebrow">Tema</p><div class="chips" data-single>${chip('Salud mental')}${chip('Ambiente',1)}${chip('Familia')}</div>
+      <button class="btn sec" type="button" data-toast="Borrador guardado (ejemplo)">Guardar borrador</button>
+      <button class="btn pulso" type="button" data-go="1">Continuar</button>` },
+  { t:'Agrega participantes y recursos', tab:3, valida:['Los recursos adjuntos validan formato y tamaño antes de subir.','Cada participante queda registrado con su rol.'],
+    html:()=>`${steps(2,4)}<p class="eyebrow">Paso 2 de 4 · Participantes y recursos</p><h2 class="h">¿Quién participa y qué adjuntas?</h2>
+      <div class="card"><h4>Participantes</h4><p>Laura Gómez · autora<br>Marcos Díaz · coordinador</p></div>
+      <div class="card"><h4>Recursos</h4><p>cartilla-huerta.pdf · 0,9 MB</p><div class="meta"><span class="tag">PDF válido</span></div></div>
+      <div class="state bad">«instalador.pdf» se rechazó: el contenido no es un PDF.</div>
+      <button class="btn sec" type="button">+ Adjuntar recurso</button>
+      <button class="btn pulso" type="button" data-go="1">Continuar</button>` },
+  { t:'Revisa la vista previa y envía', tab:3, valida:['La vista previa es la ficha pública tal cual se verá.','Al enviar, el estado pasa a «En revisión» y queda registro.'],
+    html:()=>`${steps(3,4)}<p class="eyebrow">Paso 3 de 4 · Vista previa</p><h2 class="h">Así se verá al publicarse</h2>
+      <div class="card alt"><span class="tag d">Vista previa</span><h4 style="margin-top:8px">Huerta comunitaria Villa Juanita</h4><p>Memoria, siembra y salud mental con personas mayores.</p><div class="meta"><span class="tag">Ambiente</span><span class="tag g">1 recurso</span></div></div>
+      <button class="btn pulso" type="button" data-go="1">Enviar a revisión</button>
+      <button class="btn sec" type="button">Volver a editar</button>` },
+  { t:'Queda en revisión', tab:3, valida:['Confirmación clara del nuevo estado.','El autor ya no puede editar mientras se revisa.'],
+    html:()=>`${steps(4,4)}<div class="state wait">En revisión · enviada hoy 10:42</div><h2 class="h">Enviada a revisión</h2>
+      <p class="p">Un revisor la leerá. Te avisaremos con una notificación cuando haya respuesta; el comentario del revisor no viaja en el aviso.</p>
+      <div class="line"><i></i><span><b>Borrador</b> → <b>En revisión</b><br><small>Laura Gómez · 10:42</small></span></div>
+      <button class="btn pulso" type="button" data-go="1">Ver como revisor →</button>` },
+  { t:'El revisor abre la bandeja', tab:3, valida:['La bandeja solo lista lo que el revisor puede revisar.','Nadie ve en la bandeja lo que escribió él mismo.'],
+    html:()=>`${sesion('Andrés Ruiz','Revisor')}<h2 class="h">Bandeja de revisión</h2><p class="p">3 por revisar</p>
+      <div class="card"><h4>Huerta comunitaria Villa Juanita</h4><p>Enviada hoy · Laura Gómez</p><div class="meta"><span class="tag d">En revisión</span></div></div>
+      <div class="card"><h4>Guía de lactancia</h4><p>Enviada ayer · Marta Pérez</p><div class="meta"><span class="tag d">En revisión</span></div></div>
+      <button class="btn pulso" type="button" data-go="1">Revisar la primera</button>` },
+  { t:'Devuelve o aprueba', tab:3, valida:['Devolver exige comentario; aprobar no.','El botón de devolver queda inactivo hasta que haya comentario.','Cada decisión registra fecha, usuario y comentario.'],
+    html:()=>`${sesion('Andrés Ruiz','Revisor')}<h2 class="h">Huerta comunitaria Villa Juanita</h2>
+      <label class="field"><span>Comentario <small style="font-weight:500">(obligatorio al devolver)</small></span><textarea class="input" id="coment" placeholder="Escribe qué debe corregirse"></textarea></label>
+      <button class="btn warn" type="button" id="devolver" disabled>Devolver al autor</button>
+      <button class="btn pulso" type="button" data-go="1">Aprobar y publicar</button>` },
+  { t:'Se publica y queda registrado', tab:3, valida:['La publicación cambia el estado y lo muestra en el catálogo público.','La bitácora conserva actor, acción, fecha y tipo de objeto.'],
+    html:()=>`<div class="state ok">${I.ok} Publicada</div><h2 class="h">Huerta comunitaria Villa Juanita</h2>
+      <p class="p">Ya aparece en el catálogo y en la búsqueda.</p><p class="eyebrow">Bitácora</p>
+      <div class="line"><i></i><span><b>Borrador → En revisión</b><br><small>Laura Gómez · 10:42</small></span></div>
+      <div class="line"><i></i><span><b>En revisión → Aprobada</b><br><small>Andrés Ruiz · 11:05</small></span></div>
+      <div class="line"><i class="d"></i><span><b>Aprobada → Publicada</b><br><small>Andrés Ruiz · 11:05</small></span></div>
+      <button class="btn sec" type="button" data-go="reinicio">Volver al inicio del recorrido</button>` }
+]},
+{ id:'R3', nombre:'Encontrar formación', actor:'Visitante', tabs:'visitante',
+  producto:{e:'ok', t:'Construido', rutas:['/cursos','/cursos/:id'], hecho:'Catálogo con filtros, detalle con requisitos y acceso verificado contra Moodle con instrucción alternativa si el aula no responde.'},
+  pasos:[
+  { t:'Filtra los cursos', tab:2, valida:['Filtros por tema, población y modalidad, combinables.','Los resultados indican modalidad y duración.'],
+    html:()=>`<h2 class="h">Cursos</h2><p class="p">4 disponibles</p>
+      <p class="eyebrow">Tema</p><div class="chips" data-single>${chip('Todos')}${chip('Salud mental',1)}${chip('Nutrición')}</div>
+      <p class="eyebrow">Población</p><div class="chips" data-single>${chip('Todas')}${chip('Estudiantes',1)}${chip('Comunidad')}</div>
+      <p class="eyebrow">Modalidad</p><div class="chips" data-single>${chip('Todas')}${chip('Virtual',1)}${chip('Presencial')}</div>
+      <div class="card"><h4>Fundamentos de salud mental comunitaria</h4><p>Curso virtual · 20 horas</p><div class="meta"><span class="tag">Virtual</span><span class="tag g">Estudiantes</span></div></div>
+      <button class="btn pulso" type="button" data-go="1">Ver el curso</button>` },
+  { t:'Revisa los requisitos', tab:2, valida:['Requisitos, duración y modalidad antes de decidir.','Un solo botón principal: ir al aula.'],
+    html:()=>`<p class="crumbs">Cursos › <b>Fundamentos de salud mental comunitaria</b></p><h2 class="h">Fundamentos de salud mental comunitaria</h2>
+      <p class="p">Introducción a la promoción de la salud mental desde el territorio.</p>
+      <div class="card alt"><div class="row"><span>Modalidad</span><b>Virtual</b></div><hr style="margin:8px 0"><div class="row"><span>Duración</span><b>20 horas</b></div><hr style="margin:8px 0"><div class="row"><span>Requisitos</span><b>Cuenta institucional</b></div></div>
+      <button class="btn pulso" type="button" data-go="1">Ir al aula virtual</button>` },
+  { t:'Llega al aula o recibe instrucciones', tab:2, valida:['Con el LMS disponible, el enlace abre el curso correcto.','Si el LMS cae, la plataforma sigue en modo degradado y muestra cómo acceder por otra vía.'],
+    html:()=>`<h2 class="h">Acceso al curso</h2><div class="state ok">${I.ok} Aula verificada hace un momento</div>
+      <button class="btn" type="button" data-toast="Abre el aula en Moodle (ejemplo)">Abrir en el aula virtual</button><hr>
+      <p class="eyebrow">Si el aula no responde</p><div class="state wait">El aula no está disponible ahora.</div>
+      <div class="card"><h4>Cómo ingresar</h4><p>Escribe a soporte con tu correo institucional, o intenta de nuevo en unos minutos.</p></div>
+      <button class="btn sec" type="button" data-go="reinicio">Volver al inicio del recorrido</button>` }
+]},
+{ id:'R4', nombre:'Participar en una consulta', actor:'Usuario registrado', tabs:'sesion',
+  producto:{e:'no', t:'Aún no construido (RF-09)', rutas:[], hecho:'Solo están migradas las tablas consultations y contributions. Este es el único lugar donde existe el recorrido.'},
+  pasos:[
+  { t:'Ve las consultas abiertas', tab:3, valida:['Solo se listan consultas abiertas y con vigencia.','Cada consulta muestra su propósito en una línea.'],
+    html:()=>`${sesion('Camila Torres','Estudiante')}<h2 class="h">Consultas abiertas</h2>
+      <div class="card"><h4>¿Qué material te ayuda más a estudiar?</h4><p>Cierra el 12 de diciembre · 3 minutos</p><div class="meta"><span class="tag">Abierta</span></div></div>
+      <div class="card"><h4>Barreras de acceso a la huerta</h4><p>Cierra el 20 de diciembre</p><div class="meta"><span class="tag">Abierta</span></div></div>
+      <button class="btn pulso" type="button" data-go="1">Participar en la primera</button>` },
+  { t:'Lee el propósito y el tratamiento de datos', tab:3, valida:['El propósito y el tratamiento de datos se leen antes de aportar.','Se dice qué se guarda, quién lo ve y cómo pedir su eliminación.'],
+    html:()=>`<h2 class="h">¿Qué material te ayuda más a estudiar?</h2><p class="eyebrow">Para qué sirve</p>
+      <p class="p">Priorizar qué material publicar primero en el aula de Ingeniería Biomédica.</p><p class="eyebrow">Tus datos</p>
+      <div class="card alt"><p>• Se guarda tu aporte, sin tu nombre.<br>• Lo ve solo el equipo moderador.<br>• Los resultados se publican agregados.<br>• Puedes pedir que se elimine con tu identificador.</p></div>
+      <button class="btn pulso" type="button" data-go="1">Continuar</button>` },
+  { t:'Da su consentimiento', tab:3, valida:['No se puede aportar sin consentimiento previo y expreso.','«Continuar» queda inactivo hasta aceptar; el control se opera con teclado.'],
+    html:()=>`<h2 class="h">Tu consentimiento</h2><p class="p">Necesitamos tu autorización para usar tu aporte.</p>
+      <button class="check" type="button" id="consent" aria-pressed="false"><span class="box">${I.ok}</span><span class="t">Entiendo cómo se usarán mis datos y acepto participar.</span></button>
+      <button class="btn" type="button" id="seguir" disabled>Continuar</button>` },
+  { t:'Envía su aporte', tab:3, valida:['El aporte tiene límite de caracteres y no pide datos sensibles.','No se publica automáticamente: queda pendiente de moderación.'],
+    html:()=>`<h2 class="h">Tu aporte</h2>
+      <label class="field"><span>¿Qué material te ayuda más?</span><textarea class="input">Los resúmenes con ejemplos clínicos cortos.</textarea></label>
+      <p class="p" style="margin-top:-6px">No escribas datos de salud personales.</p>
+      <button class="btn pulso" type="button" data-go="1">Enviar aporte</button>` },
+  { t:'Recibe un identificador', tab:3, valida:['La confirmación da un identificador para consultar o retirar el aporte.','Aclara que el aporte pasa por moderación antes de usarse.'],
+    html:()=>`<div class="state ok">${I.ok} Aporte recibido</div><h2 class="h">Gracias por participar</h2>
+      <div class="card alt" style="text-align:center"><p>Tu identificador</p><b style="font-family:var(--titulos);font-size:26px;letter-spacing:.06em">APT-4F7K29</b></div>
+      <p class="p" style="margin-top:12px">Guárdalo: con él puedes pedir que se elimine tu aporte. El equipo lo moderará antes de usarlo.</p>
+      <button class="btn pulso" type="button" data-go="1">Ver cómo lo modera el equipo →</button>` },
+  { t:'El equipo modera y publica agregados', tab:3, valida:['El moderador aprueba o descarta; nada se publica solo.','Los resultados publicados son agregados y anonimizados.'],
+    html:()=>`${sesion('Equipo moderador','Moderación')}<h2 class="h">Aportes por moderar</h2>
+      <div class="card"><h4>APT-4F7K29</h4><p>«Los resúmenes con ejemplos clínicos cortos.»</p><div class="meta"><span class="tag d">Pendiente</span></div>
+        <button class="btn" type="button" style="min-height:42px" data-toast="Aporte aprobado (ejemplo)">Aprobar</button></div>
+      <hr><p class="eyebrow">Resultado publicado (agregado)</p>
+      <div class="row"><span>Resúmenes cortos</span><b>46 %</b></div><div class="bar"><i style="width:46%"></i></div>
+      <div class="row"><span>Videos</span><b>31 %</b></div><div class="bar"><i style="width:31%"></i></div>
+      <button class="btn sec" type="button" data-go="reinicio">Volver al inicio del recorrido</button>` }
+]},
+{ id:'R5', nombre:'Administrar el centro', actor:'Administrador funcional', tabs:'sesion',
+  producto:{e:'parte', t:'En parte', rutas:['/administracion'], hecho:'Existen asignación de roles, conciliación con Moodle y errores de integración. Faltan indicadores editoriales, contenidos por vencer y exportación CSV (RF-11 y RF-12).'},
+  pasos:[
+  { t:'Revisa los pendientes', tab:3, valida:['Un tablero con lo pendiente por estado editorial.','Cada cifra lleva a la lista que la origina (fuente rastreable).'],
+    html:()=>`${sesion('Julián Ospina','Administrador')}<h2 class="h">Panel del centro</h2>
+      <div class="kpi"><div><b>7</b><small>En revisión</small></div><div><b>3</b><small>Devueltas</small></div><div><b>2</b><small>Por vencer</small></div><div><b>1</b><small>Error de integración</small></div></div>
+      <div class="card"><h4>Tiempo medio en revisión</h4><p>2,4 días en los últimos 30 días</p></div>
+      <button class="btn pulso" type="button" data-go="1">Ver contenidos por vencer</button>` },
+  { t:'Ve los contenidos próximos a vencer', tab:3, valida:['Lista de contenidos con vigencia cercana y fecha clara.','Permite actuar sin salir del panel.'],
+    html:()=>`<p class="crumbs">Panel › <b>Por vencer</b></p><h2 class="h">Próximos a vencer</h2>
+      <div class="card"><h4>Jornada de vacunación — Manizales</h4><p>Vence en 3 días</p><div class="meta"><span class="tag r">Vence pronto</span></div></div>
+      <div class="card"><h4>Convocatoria semilleros 2026</h4><p>Vence en 9 días</p><div class="meta"><span class="tag d">Próximo</span></div></div>
+      <button class="btn pulso" type="button" data-go="1">Ver el uso por módulo</button>` },
+  { t:'Mira el uso por módulo', tab:3, valida:['Indicadores de uso anónimos y agregados, sin datos personales.','Cada barra indica su fuente.'],
+    html:()=>`<p class="crumbs">Panel › <b>Uso</b></p><h2 class="h">Uso por módulo</h2><p class="p">Últimos 30 días · eventos anónimos</p>
+      <div class="row"><span>Búsqueda</span><b>1.240</b></div><div class="bar"><i style="width:88%"></i></div>
+      <div class="row"><span>Iniciativas</span><b>860</b></div><div class="bar"><i style="width:62%"></i></div>
+      <div class="row"><span>Cursos</span><b>540</b></div><div class="bar"><i style="width:39%"></i></div>
+      <div class="row"><span>Asistente</span><b>310</b></div><div class="bar"><i style="width:22%"></i></div>
+      <button class="btn pulso" type="button" data-go="1">Ver errores de integración</button>` },
+  { t:'Revisa los errores de integración', tab:3, valida:['Se ven los errores recientes de Moodle y su hora.','Hay una acción para volver a conciliar.'],
+    html:()=>`<p class="crumbs">Panel › <b>Integraciones</b></p><h2 class="h">Integraciones</h2>
+      <div class="state bad">Moodle · 1 error hoy, 08:14</div>
+      <div class="card"><h4>Curso huérfano</h4><p>El curso «Nutrición básica» ya no existe en el aula virtual.</p></div>
+      <button class="btn" type="button" data-toast="Conciliación ejecutada (ejemplo)">Ejecutar conciliación</button>
+      <button class="btn pulso" type="button" data-go="1">Exportar el reporte</button>` },
+  { t:'Exporta un reporte', tab:3, valida:['La exportación respeta los filtros y los permisos.','El CSV no incluye secretos, contraseñas ni datos personales.'],
+    html:()=>`<p class="crumbs">Panel › <b>Exportar</b></p><h2 class="h">Exportar reporte</h2>
+      <p class="eyebrow">Qué incluir</p><div class="chips">${chip('Uso por módulo',1)}${chip('Tiempos de revisión',1)}${chip('Errores')}</div>
+      <p class="eyebrow">Periodo</p><div class="chips" data-single>${chip('7 días')}${chip('30 días',1)}${chip('Semestre')}</div>
+      <div class="state wait">El archivo solo trae datos agregados y anónimos.</div>
+      <button class="btn pulso" type="button" data-toast="Descarga de reporte.csv (ejemplo)">Descargar CSV</button>
+      <button class="btn sec" type="button" data-go="reinicio">Volver al inicio del recorrido</button>` }
+]}
+];
+
+/* ---------------------------------------------------------------------------------- lógica */
+const $ = (id) => document.getElementById(id);
+let r = 0, p = 0;
+
+function pintarRutas() {
+  $('rutas').innerHTML = RECORRIDOS.map((x, i) => {
+    const e = x.producto;
+    return `<button class="ruta" role="tab" type="button" data-r="${i}" aria-selected="${i === r}">
+      <span class="id">${x.id}</span><b>${x.nombre}</b><small>${x.actor}</small>
+      <span class="estado ${e.e}" style="grid-column:2">En el producto: ${e.t}</span></button>`;
+  }).join('');
+}
+function pintarTabs(rec, paso) {
+  const set = TABS[rec.tabs];
+  $('tabbar').innerHTML = set.map(([n, ic], i) => `<span class="${i === paso.tab ? 'on' : ''}">${I[ic]}${n}</span>`).join('');
+  $('circ').innerHTML = rec.tabs === 'sesion' ? I.campana : I.lupa;
+}
+function pintar(anima) {
+  const rec = RECORRIDOS[r], paso = rec.pasos[p];
+  pintarRutas();
+  const b = $('pantalla'); b.innerHTML = paso.html();
+  b.className = 'body' + (anima ? ' slide' : ''); b.scrollTop = 0;
+  pintarTabs(rec, paso);
+  $('atras').disabled = p === 0;
+  $('sigue').disabled = p === rec.pasos.length - 1;
+  $('pTitulo').textContent = rec.id + ' · ' + rec.nombre;
+  $('pActor').textContent = 'Actor: ' + rec.actor + ' · paso ' + (p + 1) + ' de ' + rec.pasos.length + ': ' + paso.t;
+  $('mapa').innerHTML = rec.pasos.map((s, i) =>
+    `<li><button type="button" data-p="${i}" class="${i < p ? 'hecho' : ''}" ${i === p ? 'aria-current="step"' : ''}><span class="n">${i + 1}</span>${s.t}</button></li>`).join('');
+  const e = rec.producto;
+  $('pDetalle').innerHTML = `<h2>Qué comprueba este paso</h2><ul>${paso.valida.map((v) => `<li>${v}</li>`).join('')}</ul>
+    <h3>En el producto</h3><div class="nota-no ${e.e === 'no' ? 'rojo' : ''}"><b>${e.t}.</b> ${e.hecho}</div>
+    ${e.rutas.length ? `<p style="margin:10px 0 0;font-size:13.5px">Rutas: ${e.rutas.map((x) => `<code>${x}</code>`).join(' ')}</p>` : ''}`;
+  enlazar();
+}
+function ir(n) { const rec = RECORRIDOS[r]; if (n < 0 || n >= rec.pasos.length) return; p = n; pintar(true); }
+function toast(t) {
+  let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status');
+    el.style.cssText = 'position:absolute;left:16px;right:16px;bottom:78px;background:#022c22;color:#fff;border-radius:16px;padding:12px 14px;font-size:13.5px;font-weight:600;opacity:0;transition:opacity .25s;z-index:5';
+    document.querySelector('.screen').append(el); }
+  el.textContent = t; el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.opacity = 0), 2200);
+}
+function enlazar() {
+  const b = $('pantalla');
+  b.querySelectorAll('[data-go]').forEach((x) => x.addEventListener('click', () => x.dataset.go === 'reinicio' ? ir(0) : ir(p + 1)));
+  b.querySelectorAll('[data-toast]').forEach((x) => x.addEventListener('click', () => toast(x.dataset.toast)));
+  b.querySelectorAll('.chips').forEach((g) => g.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+    if (g.hasAttribute('data-single')) g.querySelectorAll('.chip').forEach((o) => o.setAttribute('aria-pressed', 'false'));
+    c.setAttribute('aria-pressed', g.hasAttribute('data-single') ? 'true' : String(c.getAttribute('aria-pressed') !== 'true'));
+  })));
+  const co = $('coment'), dev = $('devolver');
+  if (co && dev) { co.addEventListener('input', () => { dev.disabled = !co.value.trim(); });
+    dev.addEventListener('click', () => toast('Devuelta al autor con tu comentario (ejemplo)')); }
+  const cons = $('consent'), seg = $('seguir');
+  if (cons && seg) { cons.addEventListener('click', () => { const on = cons.getAttribute('aria-pressed') !== 'true';
+      cons.setAttribute('aria-pressed', String(on)); seg.disabled = !on; seg.classList.toggle('pulso', on); });
+    seg.addEventListener('click', () => ir(p + 1)); }
+}
+$('rutas').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; r = +b.dataset.r; p = 0; pintar(true); });
+$('mapa').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) ir(+b.dataset.p); });
+$('atras').addEventListener('click', () => ir(p - 1));
+$('sigue').addEventListener('click', () => ir(p + 1));
+document.addEventListener('keydown', (e) => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') ir(p + 1); if (e.key === 'ArrowLeft') ir(p - 1);
+});
+pintar(false);
+</script>
+</body>
+</html>
