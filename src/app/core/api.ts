@@ -1,6 +1,6 @@
 import { isPlatformServer } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { inject, Injectable, InjectionToken, makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
+import { inject, Injectable, InjectionToken, isDevMode, makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   AuditRecord,
@@ -64,7 +64,9 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
       state.set(API_URL_KEY, url);
       return url;
     }
-    return state.get(API_URL_KEY, DEFAULT_API_URL);
+    // Las rutas que se renderizan en el navegador (/ingresar, /asistente...) no traen ese estado: publicado,
+    // la API esta en el mismo sitio, en /api.
+    return state.get(API_URL_KEY, isDevMode() ? DEFAULT_API_URL : `${location.origin}/api`);
   },
 });
 
