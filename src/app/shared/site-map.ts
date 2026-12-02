@@ -314,12 +314,12 @@ export const SECTIONS: Section[] = [
     icon: 'building',
     route: '/quienes-somos',
     owns: ['/quienes-somos', '/nuestro-equipo'],
-    text: 'Propósito, equipo, historia y el Laboratorio de Salud Pública.',
+    text: 'Quiénes somos, equipo, historia y el Laboratorio de Salud Pública.',
     groups: [
       {
         links: [
-          { label: 'Propósito y alcance', route: '/quienes-somos', fragment: 'proposito' },
-          { label: 'Equipo', route: '/nuestro-equipo' },
+          { label: '¿Quiénes somos?', route: '/quienes-somos', fragment: 'proposito' },
+          { label: 'Nuestro equipo', route: '/nuestro-equipo' },
           { label: 'Historia', route: '/quienes-somos', fragment: 'historia' },
           { label: 'Laboratorio de Salud Pública', route: '/quienes-somos', fragment: 'laboratorio' },
         ],

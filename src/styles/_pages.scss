@@ -564,6 +564,22 @@
 }
 
 /* Quiénes somos: el primer párrafo se lee como una declaración. */
+/* Quiénes somos: una sola frase grande y centrada que aparece palabra por palabra. */
+.statement {
+  max-width: 1040px;
+  margin-inline: auto;
+  text-align: center;
+
+  h1 {
+    margin: 18px 0 0;
+    font-size: clamp(1.9rem, 1.2rem + 3.4vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.16;
+    text-wrap: balance;
+  }
+}
+
 .about-text p {
   margin: 0 0 1.1rem;
   font-size: 1.0625rem;

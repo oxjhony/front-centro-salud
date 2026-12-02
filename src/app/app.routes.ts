@@ -81,7 +81,7 @@ export const routes: Routes = [
   },
   {
     path: 'quienes-somos',
-    title: `El Centro · ${SITE}`,
+    title: `¿Quiénes somos? · ${SITE}`,
     loadComponent: () => import('./features/about/about').then((m) => m.About),
   },
   {

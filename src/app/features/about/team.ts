@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { Icon } from '../../shared/icon';
 import { Reveal, RevealText } from '../../shared/reveal';
+import { People } from './people';
 
-/** Las areas del equipo. Los nombres y fotos de las personas se agregan aqui cuando esten definidos. */
+/** Las areas del Centro. Las personas estan en people.ts. */
 const TEAM = {
-  title: 'Las personas detrás del Centro',
+  title: 'El equipo del Centro',
   intro: 'Docentes, investigadores y profesionales de apoyo que trabajan juntos para que el conocimiento llegue a donde se necesita.',
   members: [
     { icon: 'compass', role: 'Dirección del Centro', text: 'Orienta la estrategia y articula el Centro con la Facultad y con las instituciones aliadas.' },
@@ -16,13 +17,22 @@ const TEAM = {
 
 @Component({
   selector: 'app-team',
-  imports: [Icon, Reveal, RevealText],
+  imports: [Icon, People, Reveal, RevealText],
   template: `
     <section appReveal aria-labelledby="team-title">
       <header class="section-head">
         <p class="eyebrow reveal-item">Nuestro equipo</p>
         <h1 id="team-title"><app-reveal-text [text]="team.title" /></h1>
         <p><app-reveal-text [text]="team.intro" /></p>
+      </header>
+    </section>
+
+    <app-people />
+
+    <section appReveal aria-labelledby="areas-title">
+      <header class="section-head">
+        <p class="eyebrow reveal-item">Áreas</p>
+        <h2 id="areas-title"><app-reveal-text text="Cómo se organiza el Centro" /></h2>
       </header>
 
       <ul class="team">
