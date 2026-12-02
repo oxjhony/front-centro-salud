@@ -1,7 +1,7 @@
 # Centro Virtual de Salud Pública — Frontend
 
-Portal web del Centro Virtual de Salud Pública, plataforma de articulación y gestión del conocimiento
-para la Universidad de Caldas.
+Portal web del Centro Virtual de Salud Pública, plataforma de la Universidad de Caldas para encontrar y
+estudiar el material de los cursos.
 
 Proyecto Integrador II · Ingeniería de Sistemas · agosto–diciembre 2026
 
@@ -15,12 +15,13 @@ Proyecto Integrador II · Ingeniería de Sistemas · agosto–diciembre 2026
 
 ## Qué resuelve
 
-La Universidad presenta dispersión de experiencias, productos y recursos de salud pública entre
-proyectos, grupos, cursos y territorios, lo que reduce la visibilidad del trabajo y dificulta
-encontrar evidencia y oportunidades formativas.
+A los estudiantes les cuesta encontrar el material de estudio en el Moodle de la Universidad: los
+elementos se nombran por fecha o por tipo de actividad y no dicen tema ni unidad.
 
-Este portal es la cara visible de la solución: permite descubrir iniciativas y recursos, encontrar
-oferta formativa, participar en consultas y administrar el flujo editorial.
+Este portal es la cara visible de la solución. El estudiante busca el material por unidad, tema, tipo o
+palabra, y estudia con un asistente que responde desde los documentos, cita cada afirmación y abre el PDF
+en la página citada. Quien gestiona los cursos revisa las propuestas de clasificación que hace la IA y
+decide qué se publica.
 
 ---
 
@@ -28,22 +29,23 @@ oferta formativa, participar en consultas y administrar el flujo editorial.
 
 | Aspecto | Tecnología |
 |---|---|
-| Framework | Angular 21 · TypeScript |
-| Renderizado | SSR — el proyecto se sirve como aplicación de servidor |
-| Estilos | SCSS |
-| Pruebas | Vitest · Playwright para recorridos críticos |
+| Framework | Angular 21 · TypeScript · componentes independientes |
+| Renderizado | En servidor (SSR) sobre Express |
+| Estilos | SCSS · tipografía Mona Sans · paleta esmeralda y dorado |
+| Documentos | PDF.js para el visor del asistente |
+| Pruebas | Vitest |
+| Entrega | Docker · GitHub Actions |
 
-> **El renderizado en servidor está activo** (`outputMode: "server"` en `angular.json`). No es un sitio
-> estático: se despliega como servidor Node. Se conserva así porque el objetivo del proyecto es
-> *visibilizar* el trabajo en salud pública, y el renderizado en servidor mejora la indexación y la
-> primera carga en conexiones limitadas.
+> **El renderizado en servidor está activo** (`outputMode: "server"` en `angular.json`): el sitio se
+> sirve como aplicación Node, no como archivos estáticos. Las páginas públicas llegan ya armadas, lo que
+> mejora la indexación y la primera carga en conexiones limitadas.
 
 ---
 
 ## Requisitos previos
 
 - Node.js 22 o superior
-- El backend corriendo en `http://localhost:3000`
+- El backend corriendo en `http://localhost:3001`
 
 ---
 
@@ -57,63 +59,90 @@ npm install
 
 ### Variables de entorno
 
-| Variable | Descripción | Ejemplo |
+Solo las usa el servidor de renderizado:
+
+| Variable | Para qué | Ejemplo |
 |---|---|---|
-| `API_BASE_URL` | URL de la API | `http://localhost:3000` |
-| `PORT` | Puerto del servidor SSR | `4000` |
+| `API_BASE_URL` | URL de la API | `http://localhost:3001` |
+| `PORT` | Puerto del servidor | `4000` |
+| `NG_ALLOWED_HOSTS` | Dominios desde los que se acepta servir el sitio | `localhost` |
+
+En desarrollo, el navegador usa `http://localhost:3001`. Publicado, usa `/api` del mismo dominio, de modo
+que la cookie de sesión viaja siempre con HTTPS.
 
 ---
 
 ## Ejecución
 
 ```bash
-npm start                      # servidor de desarrollo en http://localhost:4200
-npm run build                  # compilación de producción
-npm run serve:ssr:centro-salud # servidor SSR sobre el build
-npm run watch                  # compilación continua
+npm start                        # desarrollo en http://localhost:4200
+npm run build                    # compilación de producción
+npm run serve:ssr:centro-salud   # servidor con renderizado sobre el build
+npm run watch                    # compilación continua
 ```
+
+### Con Docker
+
+```bash
+docker build -t cvsp-web .
+```
+
+La imagen corre sin privilegios de root y escucha en el puerto 4000. En el despliegue va junto con la API,
+la base de datos y un proxy nginx que sirve el sitio en `/` y la API en `/api`, detrás de CloudFront.
 
 ---
 
 ## Pruebas
 
 ```bash
-npm test                # unitarias con Vitest
-npx playwright test     # recorridos críticos de extremo a extremo
+npm test
 ```
 
-Los cinco recorridos prioritarios deben tener prueba automatizada antes del cierre del proyecto:
+Cubren la sesión y las guardas de ruta, la navegación según los permisos, el panel editorial, el catálogo
+de cursos y el acceso al aula, la taxonomía, el renderizado de documentos y el cuestionario de repaso.
 
-| # | Recorrido |
+El sitio publicado se comprueba además en navegador con Playwright: rutas públicas y protegidas, permisos
+por rol, ingreso directo a rutas y anchos de teléfono.
+
+### Integración continua
+
+`.github/workflows/ci.yml` corre en cada cambio a `main` y en cada solicitud de cambio: tipos, pruebas
+unitarias, compilación de producción, revisión de dependencias y construcción de la imagen Docker.
+
+---
+
+## Páginas
+
+| Área | Rutas |
 |---|---|
-| R1 | Descubrir conocimiento |
-| R2 | Publicar una iniciativa |
-| R3 | Encontrar formación |
-| R4 | Participar en una consulta |
-| R5 | Administrar el centro |
+| Portal público | `/` · `/buscar` · `/temas` · `/aprender` · `/comunidad` · `/orientacion` · `/quienes-somos` |
+| Catálogos | `/iniciativas` · `/recursos` · `/cursos`, con su ficha de detalle |
+| Estudio | `/material` · `/guia-ia` · `/asistente` |
+| Gestión del material | `/clasificacion` |
+| Contenidos propios | `/mis-iniciativas` · `/mis-recursos` · `/mis-cursos` |
+| Revisión editorial | `/revision` |
+| Cuenta | `/ingresar` · `/mi-area` · `/mi-perfil` · `/notificaciones` |
+| Administración | `/administracion` |
+
+Las rutas que exigen sesión o permiso están protegidas, y el menú solo muestra lo que la persona puede
+usar. Eso es comodidad, no seguridad: la autorización real la valida la API en cada operación.
 
 ---
 
 ## Lineamientos de interfaz
 
-No son preferencias de estilo: son requisitos verificables de la especificación.
-
-- **Móvil primero.** Usable desde 360 px de ancho. Máximo dos niveles principales de menú.
+- **Móvil primero.** Usable desde 360 px de ancho.
 - **Accesibilidad WCAG 2.2 nivel AA** en las vistas del MVP.
-- **Navegación completa por teclado**, con foco visible y no oculto.
-- **El color nunca es el único portador de información**: estados, errores y prioridades necesitan
-  además texto o forma.
-- **Estados explícitos** para borrador, en revisión, publicado, archivado y rechazado.
-- **Formularios** con guardado de borrador, mensajes de error asociados al campo y confirmación antes
-  de acciones críticas.
-- **Estados vacíos comprensibles**: cuando no hay resultados, explicar por qué y qué hacer, nunca
-  dejar la página en blanco.
-- **Multimedia** con texto alternativo, subtítulos o transcripciones.
-- **Lenguaje ciudadano.** Evitar tecnicismos o explicarlos cuando sean indispensables.
-
-> La conformidad de accesibilidad **no se demuestra con una puntuación automática**. Requiere además
-> verificación manual de teclado, foco, formularios y contraste, y pruebas con lector de pantalla en
-> los recorridos críticos.
+- **Navegación completa por teclado**, con foco visible.
+- **Movimiento con control**: las animaciones respetan la preferencia de reducir movimiento del sistema
+  y se pueden pausar.
+- **El color nunca es el único portador de información**: estados, errores y prioridades llevan además
+  texto o forma.
+- **Estados explícitos** de carga, vacío y error; nunca una página en blanco.
+- **Lenguaje ciudadano.** Sin tecnicismos, o explicados cuando son indispensables.
+- **Uso educativo de la IA**: el asistente y la guía avisan que son una herramienta de estudio, que pueden
+  equivocarse, que se verifica en la fuente y que no reemplazan la orientación de un profesional de la
+  salud.
 
 ---
 
@@ -122,65 +151,44 @@ No son preferencias de estilo: son requisitos verificables de la especificación
 ```
 src/
 ├── app/
-│   ├── core/       # servicios transversales, interceptores, guardas
-│   ├── shared/     # componentes reutilizables
-│   └── features/   # módulos por dominio
-├── main.ts         # arranque del cliente
-├── main.server.ts  # arranque del servidor
-└── server.ts       # servidor Express para SSR
+│   ├── core/        # cliente de la API, sesión, guardas y modelos
+│   ├── shared/      # navegación, migas de pan, panel editorial, taxonomía e ilustraciones
+│   └── features/    # una carpeta por área del portal
+├── main.ts          # arranque del cliente
+├── main.server.ts   # arranque del servidor
+└── server.ts        # servidor Express para el renderizado
+public/              # fuentes, íconos y logotipo
 ```
 
 ---
 
 ## Flujo de trabajo
 
-Ramas cortas y solicitudes de cambio con revisión por pares.
+Cada cambio entra en un commit con una sola frase en español que dice qué se hizo.
 
 ```
-main                 # siempre desplegable
-└── tipo/H-nn-descripcion-corta
+Convierte «Ponme a prueba» en un formulario interactivo y mantiene a la vista el chat
+Ajusta la cabecera para que «Ingresar» no se recorte en pantallas de menos de 400 px
 ```
 
-| Prefijo | Para |
+| Rama | Para qué |
 |---|---|
-| `feat/` | Funcionalidad nueva |
-| `fix/` | Corrección |
-| `chore/` | Configuración, dependencias, herramientas |
-| `docs/` | Documentación |
-
-Ejemplo: `feat/H-15-ficha-publica-iniciativa`
-
-### Commits
-
-```
-tipo(alcance): descripción en imperativo
-
-feat(buscador): agregar filtro por territorio
-fix(a11y): corregir orden de foco en el formulario de iniciativa
-```
-
-### Solicitudes de cambio
-
-Siendo un equipo de dos, **quien escribe no revisa**: toda rama se integra mediante solicitud de cambio
-revisada por el otro integrante.
-
-Una solicitud se puede integrar cuando:
-
-- [ ] Está vinculada a una historia del backlog (`Closes #nn`)
-- [ ] Las pruebas pasan
-- [ ] Se verificó navegación por teclado y foco visible
-- [ ] Se verificó en 360 px de ancho
-- [ ] Los estados vacíos y de error están resueltos
-- [ ] La revisó el otro integrante
+| `main` | Lo publicado |
+| `feature/visualizacion-v1` | Rediseño del portal y asistente de estudio, ya integrados a `main` |
+| `prototipo-recorridos-moviles` | Prototipo móvil de los recorridos prioritarios |
 
 ---
 
 ## Documentación del proyecto
 
-| Documento | Dónde |
+Los documentos del curso acompañan la entrega del proyecto:
+
+| Documento | Semana |
 |---|---|
-| Especificación Ejecutable v1 | `Entregables/Semana-02/` |
-| Product Backlog | `Entregables/Semana-02/` |
-| Playbook de orquestación de IA | `Entregables/Semana-04/` |
+| Especificación Ejecutable v1.1 | 2 |
+| Product Backlog v1.1 | 2 |
+| Documento de Arquitectura v1.1 | 4 |
+| Playbook de Orquestación de IA | 4 |
+| Documentación Técnica del MVP | 12 |
 
 La Especificación Ejecutable es la fuente de verdad del proyecto.
