@@ -1,7 +1,9 @@
 /*
  * Estructura de la página. Dos niveles de navegación y ninguno escondido:
- *   1. Portal público (cabecera; en pantallas pequeñas pasa a ser la barra inferior).
- *   2. Barra personal (bajo la cabecera, solo con sesión): pestañas, avisos, quién soy y salir.
+ *   1. Cabecera en una sola fila: identidad, las seis secciones con sus paneles, buscar y sesión
+ *      (en pantallas pequeñas las secciones pasan a la barra inferior).
+ *   2. Barra personal (una línea fina bajo la cabecera, solo con sesión): pestañas de lo que la
+ *      persona usa y gestiona.
  * Las migas de pan dicen siempre dónde está la persona.
  */
 
@@ -28,6 +30,15 @@
 
   .icon {
     color: var(--uc-dorado-vivo);
+  }
+
+  .topbar-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   a {
@@ -93,12 +104,198 @@
   }
 }
 
-/* ----------------------------------------------------------------- Navegación principal */
-.primary-nav {
+/* ----------------------------------------------------------------- Buscar
+ * Un botón redondo que lleva a «Buscar»: el campo grande vive en la portada y en esa página.
+ * Así la cabecera cabe en una sola fila con el menú. */
+.header-search-link {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: 50%;
+  background-color: var(--uc-menta-suave);
+  color: var(--uc-verde-principal);
+
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  &:hover {
+    background-color: var(--uc-menta-tint);
+    color: var(--uc-verde-principal);
+  }
+}
+
+/* ----------------------------------------------------------------- Navegación principal
+ * Seis secciones; cada una abre un panel con sus destinos. El marcador dorado de «estás aquí»
+ * crece desde el centro bajo la sección actual y bajo la que tiene el panel abierto. */
+app-main-nav {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Sin posición propia: el panel desplegable se ancla a la cabecera y baja a todo el ancho. */
+.main-nav > .wrap {
+  width: auto;
+}
+
+.main-nav-list {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.main-nav-trigger {
+  position: relative;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--uc-radio-pill);
+  background-color: transparent;
+  color: var(--uc-texto-suave);
+  font-size: 0.975rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  > app-icon:first-child {
+    display: none;
+  }
+
+  .chevron .icon {
+    width: 1em;
+    height: 1em;
+    color: var(--uc-esmeralda);
+    transition: transform var(--uc-mov-medio) var(--uc-curva);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 3px;
+    height: 3px;
+    border-radius: 3px;
+    background-color: var(--uc-dorado-firme);
+    transform: scaleX(0);
+    transition: transform var(--uc-mov-medio) var(--uc-curva);
+  }
+
+  &:hover {
+    background-color: var(--uc-menta-suave);
+    color: var(--uc-verde-principal);
+
+    .icon {
+      transform: none;
+    }
+  }
+
+  &:active {
+    transform: none;
+  }
+
+  &.active {
+    color: var(--uc-esmeralda);
+    font-weight: 700;
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  &[aria-expanded='true'] {
+    background-color: var(--uc-menta-suave);
+    color: var(--uc-verde-principal);
+
+    &::after {
+      transform: scaleX(1);
+    }
+
+    .chevron .icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.main-nav-link {
+  display: none;
+}
+
+/* Panel desplegable: baja bajo el menú a todo el ancho, con su introducción y sus grupos. */
+.mega {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  border-top: 1px solid var(--uc-borde);
+  border-radius: 0 0 var(--uc-radio-xl) var(--uc-radio-xl);
+  background-color: var(--uc-superficie);
+  box-shadow: var(--uc-sombra-lg);
+  transform-origin: top center;
+  animation: uc-desplegar var(--uc-mov-medio) var(--uc-curva);
+}
+
+.mega-inner {
+  display: grid;
+  grid-template-columns: minmax(240px, 1.15fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 28px;
+  padding-block: 28px 32px;
+}
+
+.mega-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 24px;
+  border-radius: var(--uc-radio-lg);
+  background-color: var(--uc-menta-suave);
+
+  /* El relieve de la casa, tenue, detrás del texto. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--uc-esmeralda);
+    opacity: 0.08;
+    -webkit-mask: url('/relieve.svg') center / cover no-repeat;
+    mask: url('/relieve.svg') center / cover no-repeat;
+  }
+
+  p:not(.eyebrow) {
+    margin: 0 0 14px;
+    color: var(--uc-texto);
+  }
+
+  .button {
+    margin-top: auto;
+  }
+}
+
+.mega-group {
+  animation: uc-subir var(--uc-mov-lento) var(--uc-curva) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 70ms);
+
   ul {
-    display: flex;
-    align-items: stretch;
-    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -106,57 +303,77 @@
 
   a {
     position: relative;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 8px 14px;
+    min-height: 40px;
+    padding: 8px 12px 8px 22px;
     border-radius: var(--uc-radio-sm);
-    color: var(--uc-texto-suave);
-    font-size: 1rem;
+    color: var(--uc-texto);
     font-weight: 550;
     text-decoration: none;
-    white-space: nowrap;
     transition:
-      background-color var(--uc-mov-medio) var(--uc-curva),
-      color var(--uc-mov-medio) var(--uc-curva);
+      background-color var(--uc-mov-rapido) ease,
+      color var(--uc-mov-rapido) ease,
+      transform var(--uc-mov-medio) var(--uc-curva);
 
-    /* Marcador dorado de «estás aquí»: crece desde el centro al entrar a la sección. */
-    &::after {
+    /* Un punto dorado aparece junto al destino que se señala. */
+    &::before {
       content: '';
       position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 5px;
-      height: 2px;
-      border-radius: 2px;
+      left: 9px;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      border-radius: 50%;
       background-color: var(--uc-dorado-firme);
-      transform: scaleX(0);
-      transition: transform var(--uc-mov-medio) var(--uc-curva);
+      transform: scale(0);
+      transition: transform var(--uc-mov-medio) var(--uc-curva-rebote);
     }
 
-    &:hover {
-      background-color: var(--uc-menta-suave);
-      color: var(--uc-verde-principal);
-    }
-
-    /* Estás aquí: fondo menta, texto esmeralda y el marcador dorado. */
+    &:hover,
     &.active {
       background-color: var(--uc-menta-suave);
-      color: var(--uc-esmeralda);
-      font-weight: 700;
+      color: var(--uc-verde-principal);
+      transform: translateX(4px);
 
-      &::after {
-        transform: scaleX(1);
+      &::before {
+        transform: scale(1);
       }
     }
+
+    > app-icon .icon {
+      width: 1em;
+      height: 1em;
+    }
+  }
+}
+
+.mega-title {
+  margin: 4px 12px 10px 22px;
+  color: var(--uc-texto-suave);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* Los destinos que piden sesión llevan un pequeño icono de entrada. */
+.needs-session {
+  display: inline-flex;
+  margin-left: 2px;
+  color: var(--uc-texto-suave);
+
+  .icon {
+    width: 0.95em;
+    height: 0.95em;
   }
 }
 
 /* ----------------------------------------------------------------- Ingreso (visitante) */
 .site-header .session {
   flex: none;
-  margin-left: auto;
 }
 
 .btn-login {
@@ -186,10 +403,10 @@
 }
 
 /* ----------------------------------------------------------------- Barra personal
- * Todo lo de la persona en un solo lugar. A la izquierda los accesos como pestañas: su área, su
- * perfil y, después del separador, lo que gestiona. A la derecha sus avisos, quién es y salir. */
+ * Los accesos de la persona como pestañas: su área, su perfil, la guía y, tras el separador, lo
+ * que gestiona. Avisos, quién es y salir van arriba, en la cabecera. */
 .account-bar {
-  background-color: var(--uc-superficie-alt);
+  background-color: var(--uc-superficie);
   border-bottom: 1px solid var(--uc-borde);
 
   .account-inner {
@@ -205,7 +422,6 @@
   min-width: 0;
   /* La pestaña activa pisa la línea inferior de la barra: queda unida a la página. */
   margin-bottom: -1px;
-  padding-top: 8px;
   overflow-x: auto;
   scrollbar-width: none;
 
@@ -232,13 +448,10 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 46px;
-    padding: 8px 15px;
-    border: 1px solid transparent;
-    border-bottom: 0;
-    border-radius: var(--uc-radio) var(--uc-radio) 0 0;
+    min-height: 44px;
+    padding: 8px 14px;
     color: var(--uc-texto-suave);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -254,15 +467,30 @@
       outline-offset: -3px;
     }
 
-    /* Estás aquí: la pestaña toma el color de la página y lleva el marcador dorado. */
+    /* Estás aquí: la pestaña lleva el marcador dorado abajo, como la sección actual del menú. */
     &.active {
-      border-color: var(--uc-borde);
-      background-color: var(--uc-fondo);
       color: var(--uc-verde-principal);
       font-weight: 700;
-      box-shadow: inset 0 3px 0 var(--uc-dorado-firme);
+      box-shadow: inset 0 -3px 0 var(--uc-dorado-firme);
     }
   }
+}
+
+/* La guía de IA se distingue con su destello dorado, que titila de vez en cuando. */
+.tabs a.tab-ai .icon {
+  color: var(--uc-dorado-firme);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabs a.tab-ai .icon {
+    animation: tab-ai-twinkle 4.5s var(--uc-curva) infinite;
+  }
+}
+
+@keyframes tab-ai-twinkle {
+  0%, 82%, 100% { transform: scale(1) rotate(0); }
+  88% { transform: scale(1.3) rotate(18deg); }
+  94% { transform: scale(0.92) rotate(-6deg); }
 }
 
 /* Avisos: la campana vive junto al usuario; el contador dorado dice cuántos hay sin leer. */
@@ -303,7 +531,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border: 2px solid var(--uc-superficie-alt);
+  border: 2px solid var(--uc-superficie);
   border-radius: var(--uc-radio-pill);
   background-color: var(--uc-dorado-vivo);
   color: var(--uc-verde-oscuro);
@@ -312,59 +540,84 @@
   line-height: 1;
 }
 
-.account {
+/* Sesión en la cabecera: avisos, quién es y salir en una sola píldora, alineada con el menú. */
+.site-header .account {
   display: flex;
   align-items: center;
-  align-self: center;
-  flex: none;
-  gap: 8px;
-  margin-block: 5px;
-  padding-left: 12px;
-  border-left: 1px solid var(--uc-borde);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--uc-borde);
+  border-radius: var(--uc-radio-pill);
+  background-color: var(--uc-superficie-alt);
+
+  .bell {
+    width: 40px;
+    height: 40px;
+
+    &:hover {
+      background-color: var(--uc-superficie);
+    }
+  }
 }
 
 .user-pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 3px 14px 3px 3px;
+  border-radius: var(--uc-radio-pill);
+  background-color: var(--uc-superficie);
+  box-shadow: inset 0 0 0 1px var(--uc-borde);
   color: var(--uc-verde-principal);
   font-size: 0.925rem;
-  font-weight: 650;
+  font-weight: 700;
+  text-decoration: none;
+  transition: box-shadow var(--uc-mov-rapido) ease;
 
   .avatar {
     display: inline-grid;
     place-items: center;
+    flex: none;
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background-color: var(--uc-verde-principal);
+    background: radial-gradient(circle at 30% 30%, var(--uc-esmeralda), var(--uc-verde-principal));
     color: #ffffff;
-    font-size: 0.78rem;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 800;
     letter-spacing: 0.03em;
   }
 
   .user-name {
-    max-width: 18ch;
+    max-width: 14ch;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  &:hover {
+    color: var(--uc-verde-principal);
+    box-shadow: inset 0 0 0 1.5px var(--uc-esmeralda);
+  }
 }
 
 button.btn-logout {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
   min-height: 40px;
-  padding: 6px 12px;
+  padding: 0;
   border-color: transparent;
+  border-radius: 50%;
   background-color: transparent;
-  color: var(--uc-verde-principal);
-  font-size: 0.925rem;
+  color: var(--uc-texto-suave);
   box-shadow: none;
 
   &:hover {
-    border-color: var(--uc-esmeralda);
-    background-color: var(--uc-superficie);
-    color: var(--uc-verde-principal);
+    border-color: transparent;
+    background-color: var(--uc-peligro-suave);
+    color: var(--uc-peligro-texto);
     box-shadow: none;
     transform: none;
   }
@@ -530,6 +783,13 @@ button.btn-logout {
     }
   }
 
+  .footer-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin-top: 10px;
+  }
+
   .footer-contact li {
     display: flex;
     align-items: flex-start;
@@ -562,8 +822,33 @@ button.btn-logout {
 }
 
 /* ----------------------------------------------------------------- Pantallas pequeñas */
-@media (min-width: 1024px) {
-  .primary-nav .icon {
+/* Entre tableta y escritorio el menú se compacta para que las seis secciones quepan en una línea. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .site-header .header-inner {
+    gap: 12px;
+  }
+
+  button.main-nav-trigger {
+    padding-inline: 8px;
+    font-size: 0.92rem;
+
+    &::after {
+      left: 8px;
+      right: 8px;
+    }
+  }
+
+  .site-header .account .user-pill {
+    padding-right: 3px;
+
+    .user-name {
+      display: none;
+    }
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .brand .brand-name {
     display: none;
   }
 }
@@ -581,61 +866,90 @@ button.btn-logout {
     gap: 10px;
   }
 
-  /* La navegación principal baja al alcance del pulgar: cuatro destinos siempre a la vista. */
-  .primary-nav {
+  app-main-nav {
+    display: contents;
+  }
+
+  /* Las seis secciones bajan al alcance del pulgar, siempre a la vista; cada una abre su página. */
+  .main-nav {
     position: fixed;
     inset: auto 0 0 0;
     z-index: 1000;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background-color: var(--uc-superficie);
     border-top: 1px solid var(--uc-borde);
+    background-color: var(--uc-superficie);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: 0 -10px 24px -18px rgba(2, 44, 34, 0.45);
 
-    ul {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0;
+    > .wrap {
+      width: 100%;
+    }
+  }
+
+  .main-nav-list {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  button.main-nav-trigger,
+  .mega {
+    display: none;
+  }
+
+  .main-nav-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 62px;
+    padding: 8px 2px 6px;
+    color: var(--uc-texto-suave);
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+
+    .icon {
+      width: 22px;
+      height: 22px;
+      transition: transform var(--uc-mov-medio) var(--uc-curva-rebote);
     }
 
-    a {
-      flex-direction: column;
-      justify-content: center;
-      gap: 3px;
-      width: 100%;
-      min-height: 62px;
-      padding: 8px 2px 6px;
-      border-radius: 0;
-      color: var(--uc-texto-suave);
-      font-size: 0.74rem;
-      font-weight: 600;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background-color: var(--uc-dorado-firme);
+      transform: scaleX(0);
+      transition: transform var(--uc-mov-medio) var(--uc-curva);
+    }
 
-      &:hover,
-      &.active {
-        background-color: transparent;
-      }
+    &:hover {
+      color: var(--uc-verde-principal);
+    }
+
+    &.active {
+      color: var(--uc-verde-principal);
 
       .icon {
-        width: 22px;
-        height: 22px;
-        transition: transform var(--uc-mov-medio) var(--uc-curva-rebote);
+        transform: translateY(-2px) scale(1.1);
       }
 
       &::after {
-        top: 0;
-        bottom: auto;
-        left: 22%;
-        right: 22%;
-        height: 3px;
-        border-radius: 0 0 3px 3px;
+        transform: scaleX(1);
       }
+    }
 
-      &.active {
-        color: var(--uc-verde-principal);
-
-        .icon {
-          transform: translateY(-2px) scale(1.1);
-        }
-      }
+    &:focus-visible {
+      outline-offset: -3px;
     }
   }
 
@@ -672,14 +986,12 @@ button.btn-logout {
     display: none;
   }
 
-  /* Queda el avatar y el icono de salir; el nombre y la palabra siguen para lectores de pantalla. */
-  .account {
-    gap: 2px;
-    padding-left: 10px;
+  /* Queda el avatar; el nombre sigue para lectores de pantalla. */
+  .user-pill {
+    padding-right: 3px;
   }
 
-  .user-pill .user-name,
-  .btn-logout span {
+  .user-pill .user-name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -687,10 +999,6 @@ button.btn-logout {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  button.btn-logout {
-    padding-inline: 10px;
   }
 
   .btn-login {
@@ -715,6 +1023,11 @@ button.btn-logout {
     }
   }
 
+  /* Con sesión la píldora de avisos, avatar y salir no cabe junto al nombre: queda el logo. */
+  .site-header:has(.account) .brand .brand-name {
+    display: none;
+  }
+
   .btn-login {
     min-height: 40px;
     padding-inline: 12px;
@@ -722,5 +1035,17 @@ button.btn-logout {
     app-icon {
       display: none;
     }
+  }
+}
+
+/* Menos de 400 px: el logo sin nombre y «Ingresar» compacto, para que nada se salga de la pantalla. */
+@media (max-width: 399.98px) {
+  .site-header .brand .brand-name {
+    display: none;
+  }
+
+  .btn-login {
+    padding-inline: 12px;
+    font-size: 0.9375rem;
   }
 }

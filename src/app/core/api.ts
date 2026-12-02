@@ -1,6 +1,6 @@
 import { isPlatformServer } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { inject, Injectable, InjectionToken, makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
+import { inject, Injectable, InjectionToken, isDevMode, makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   AuditRecord,
@@ -9,7 +9,14 @@ import {
   CourseDetail,
   CourseInput,
   CourseSummary,
+  DocumentChatAnswer,
+  GuideAnswer,
+  GuideMode,
   InitiativeDetail,
+  Material,
+  MaterialReview,
+  MaterialSearch,
+  MaterialsOverview,
   InitiativeInput,
   InitiativeSummary,
   IntegrationLogRecord,
@@ -56,7 +63,9 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
       state.set(API_URL_KEY, url);
       return url;
     }
-    return state.get(API_URL_KEY, DEFAULT_API_URL);
+    // Las rutas que se renderizan en el navegador (/ingresar, /asistente...) no traen ese estado: publicado,
+    // la API esta en el mismo sitio, en /api.
+    return state.get(API_URL_KEY, isDevMode() ? DEFAULT_API_URL : `${location.origin}/api`);
   },
 });
 
@@ -96,6 +105,10 @@ export class Api {
     return firstValueFrom(this.http.put<T>(this.base + path, body));
   }
 
+  private patch<T>(path: string, body: unknown): Promise<T> {
+    return firstValueFrom(this.http.patch<T>(this.base + path, body));
+  }
+
   private delete<T>(path: string): Promise<T> {
     return firstValueFrom(this.http.delete<T>(this.base + path));
   }
@@ -112,6 +125,19 @@ export class Api {
   markNotificationRead = (id: string) => this.post<void>(`/me/notifications/${id}/read`);
   markAllNotificationsRead = () => this.post<void>('/me/notifications/read-all');
 
+  // --- Guia de estudio con IA
+  askGuide = (question: string, mode: GuideMode) => this.post<GuideAnswer>('/study-guide/ask', { question, mode });
+  askDocuments = (question: string) => this.post<DocumentChatAnswer>('/document-chat/ask', { question });
+
+  // --- Clasificacion del material de Moodle
+  materialsOverview = () => this.get<MaterialsOverview>('/materials/review');
+  importMaterials = () => this.post<MaterialsOverview>('/materials/import');
+  classifyMaterials = () => this.post<MaterialsOverview>('/materials/classify');
+  approveConfidentMaterials = () => this.post<MaterialsOverview>('/materials/approve-confident');
+  resetMaterials = () => this.post<MaterialsOverview>('/materials/reset');
+  reviewMaterial = (id: string, input: MaterialReview) => this.patch<Material>(`/materials/${id}/review`, input);
+  searchMaterials = (query: Query) => this.get<MaterialSearch>('/materials/search', query);
+
   // --- Portal publico
   catalogs = () => this.get<Catalogs>('/catalogs');
   search = (query: Query) => this.get<Page<SearchHit>>('/public/search', query);
@@ -124,6 +150,8 @@ export class Api {
 
   /** Las descargas son enlaces directos: el navegador envia la cookie de sesion si la hay. */
   publicDownloadUrl = (id: string) => `${this.base}/public/resources/${id}/download`;
+  /** Dirección del PDF para el visor propio de la app (la cookie de sesión viaja sola). */
+  documentFileUrl = (name: string) => `${this.base}/document-chat/files/${encodeURIComponent(name)}`;
   versionDownloadUrl = (id: string, versionId: string) => `${this.base}/resources/${id}/versions/${versionId}/download`;
 
   // --- Iniciativas (autor)

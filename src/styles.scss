@@ -7,6 +7,8 @@
  *   layout      Cabecera, navegación, barra personal con pestañas, migas de pan y pie.
  *   components  Botones, formularios, tarjetas, estados, avisos, tablas y ruta de publicación.
  *   pages       Portada, ingreso y página no encontrada.
+ *   portal      Secciones de la propuesta: temas, rutas por público, Aprender, Comunidad,
+ *               Orientación, El Centro, e ilustraciones animadas.
  *   motion      Animaciones de orientación y la regla de «reducir movimiento».
  *
  * Cumple WCAG 2.2 nivel AA: contraste, foco visible y no tapado, objetivos táctiles y movimiento.
@@ -17,4 +19,5 @@
 @use 'styles/layout';
 @use 'styles/components';
 @use 'styles/pages';
+@use 'styles/portal';
 @use 'styles/motion';

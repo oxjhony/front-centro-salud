@@ -13,7 +13,8 @@ import { termsOfType, TermTags } from '../../shared/taxonomy';
   selector: 'app-resource-list',
   imports: [FormsModule, RouterLink, LabelPipe, FileSizePipe, Pager, TermTags],
   template: `
-    <h1>Recursos</h1>
+    <p class="eyebrow">Aprender</p>
+    <h1>Biblioteca de recursos</h1>
     <p class="lead">Guías, informes, conjuntos de datos y otros productos de conocimiento revisados por el Centro.</p>
 
     <form class="filters" role="search" (ngSubmit)="apply()">

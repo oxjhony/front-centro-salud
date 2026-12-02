@@ -1,0 +1,46 @@
+# Integración continua del sitio web: tipos, pruebas, compilación e imagen.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NG_CLI_ANALYTICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Tipos
+        run: npx tsc --noEmit -p tsconfig.app.json
+      - name: Pruebas unitarias
+        run: npx ng test --watch=false
+      - name: Compilación de producción
+        run: npm run build
+      - name: Dependencias de producción
+        run: npm audit --omit=dev --audit-level=critical
+        continue-on-error: true
+
+  imagen:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir la imagen (no se publica)
+        run: docker build -t cvsp-web:${{ github.sha }} .

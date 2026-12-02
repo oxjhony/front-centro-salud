@@ -375,7 +375,66 @@ export const Permission = {
   TaxonomyManage: 'taxonomy:manage',
   AuditView: 'audit:view',
   IntegrationOperate: 'integration:operate',
+  StudyGuide: 'study:guide',
+  MaterialClassify: 'material:classify',
+  MaterialView: 'material:view',
 } as const;
+
+// --- Guia de estudio con IA ---------------------------------------------------------------------
+
+/** Preguntar, explicar un fragmento o practicar con preguntas de repaso. */
+export type GuideMode = 'ask' | 'explain' | 'quiz';
+
+export interface GuideSource {
+  type: SearchableType;
+  id: string;
+  title: string;
+  excerpt: string;
+}
+
+export interface GuideAnswer {
+  mode: GuideMode;
+  answer: string;
+  /** true si la redacto el modelo de lenguaje; false si son extractos del material. */
+  generated: boolean;
+  sources: GuideSource[];
+}
+
+/** Texto subrayado dentro de un documento: posiciones en el texto original y sección donde está. */
+export interface DocumentHighlight {
+  start: number;
+  end: number;
+  section: string | null;
+}
+
+export interface FoundDocument {
+  name: string;
+  title: string;
+  text: string;
+  score: number;
+  highlights: DocumentHighlight[];
+}
+
+/** Dónde está la información: documento, sección y la cita exacta. */
+export interface DocumentLocation {
+  document: string;
+  title: string;
+  section: string | null;
+  /** Página impresa donde está la cita; solo en los PDF, que no se abren en el panel. */
+  page?: number | null;
+  /** Página del visor de PDF, para abrirlo directo ahí. */
+  pdfPage?: number;
+  quote: string;
+}
+
+export interface DocumentChatAnswer {
+  found: boolean;
+  answer: string;
+  /** true si la redacto el modelo de lenguaje; false si son extractos tal cual. */
+  generated: boolean;
+  locations: DocumentLocation[];
+  documents: FoundDocument[];
+}
 
 /** Permisos que dan acceso al panel de administracion (basta uno). */
 export const ADMIN_PERMISSIONS: string[] = [
@@ -384,3 +443,74 @@ export const ADMIN_PERMISSIONS: string[] = [
   Permission.AuditView,
   Permission.IntegrationOperate,
 ];
+
+// --- Clasificacion del material de Moodle --------------------------------------------------------
+
+export type MaterialStatus = 'PENDING' | 'PROPOSED' | 'APPROVED' | 'REJECTED';
+/** Quien puso cada faceta: una regla, la IA o la persona que reviso. */
+export type MaterialOrigin = 'regla' | 'ia' | 'persona';
+export type MaterialFacet = 'theme' | 'type' | 'unit' | 'keywords';
+
+export interface Material {
+  id: string;
+  cmid: number;
+  section: number;
+  sectionName: string;
+  position: number;
+  moduleType: 'resource' | 'assign' | 'forum' | 'url' | 'page' | 'quiz' | 'folder';
+  format: string | null;
+  name: string;
+  url: string;
+  status: MaterialStatus;
+  theme: { id: string; name: string; parent: string | null } | null;
+  materialType: string | null;
+  unit: { number: number; name: string } | null;
+  keywords: string[];
+  confidence: number | null;
+  rationale: string | null;
+  origins: Partial<Record<MaterialFacet, MaterialOrigin>>;
+  reviewedAt: string | null;
+}
+
+export interface MaterialsOverview {
+  course: { ref: string; name: string };
+  materials: Material[];
+  units: { number: number; name: string }[];
+  sections: number;
+  stats: {
+    total: number;
+    pending: number;
+    proposed: number;
+    approved: number;
+    rejected: number;
+    confident: number;
+    reviewed: number;
+    unchanged: number;
+  };
+  vocabulary: { themes: { id: string; name: string; parent: string | null }[]; types: string[] };
+  usedAi?: boolean;
+}
+
+export interface MaterialReview {
+  decision: 'approve' | 'reject';
+  themeId?: string | null;
+  materialType?: string | null;
+  unitNumber?: number | null;
+  unitName?: string;
+  keywords?: string[];
+}
+
+export interface FacetCount<T> {
+  value: T;
+  label: string;
+  count: number;
+}
+
+export interface MaterialSearch {
+  course: { ref: string; name: string };
+  /** Material aprobado del curso; 0 quiere decir que el gestor aun no lo clasifica. */
+  available: number;
+  interpretation: { text: string; type: string | null; unit: number | null };
+  items: Material[];
+  facets: { themes: FacetCount<string>[]; types: FacetCount<string>[]; units: FacetCount<number>[] };
+}

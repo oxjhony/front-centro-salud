@@ -1,88 +1,38 @@
 <a class="skip-link" href="#contenido" (click)="skipToContent($event)">Saltar al contenido</a>
 
-<!-- Franja institucional -->
+<!-- Franja institucional con las utilidades que atraviesan todo el sitio -->
 <div class="topbar on-dark">
   <div class="wrap topbar-inner">
-    <span><app-icon name="landmark" />Universidad de Caldas · Facultad de Ciencias para la Salud</span>
-    <a href="https://virtual.ucaldas.edu.co" target="_blank" rel="noopener">
-      UCaldas Virtual<span class="visually-hidden"> (se abre en otra pestaña)</span><app-icon name="arrow-up-right" />
-    </a>
+    <span><app-icon name="landmark" />Universidad de Caldas · Conocimiento, participación y educación</span>
+    <ul class="topbar-links">
+      <li>
+        <a [href]="aula" target="_blank" rel="noopener">
+          Aula virtual<span class="visually-hidden"> (se abre en otra pestaña)</span><app-icon name="arrow-up-right" />
+        </a>
+      </li>
+      <li><a routerLink="/orientacion" fragment="contacto">Contacto</a></li>
+      <li><a routerLink="/quienes-somos" fragment="como-navegar">Cómo navegar</a></li>
+    </ul>
   </div>
 </div>
 
-<!-- Primer nivel: el portal público. En pantallas pequeñas la navegación es la barra inferior. -->
+<!-- Cabecera en una sola fila: identidad, las seis secciones del portal, buscar y sesión. -->
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" routerLink="/">
-      <img class="brand-logo" src="/logo-ucaldas.png" alt="Universidad de Caldas" onerror="this.style.display='none'">
+    <a class="brand" routerLink="/" aria-label="Centro Virtual de Salud Pública, ir al inicio">
+      <img class="brand-logo" src="/logo-ucaldas.png" alt="" onerror="this.style.display='none'">
       <span class="brand-name">Centro Virtual de <span>Salud Pública</span></span>
     </a>
 
-    <nav class="primary-nav" aria-label="Principal">
-      <ul>
-        <li>
-          <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">
-            <app-icon name="house" />Inicio
-          </a>
-        </li>
-        <li>
-          <a routerLink="/iniciativas" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <app-icon name="lightbulb" />Iniciativas
-          </a>
-        </li>
-        <li>
-          <a routerLink="/recursos" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <app-icon name="book-open" />Recursos
-          </a>
-        </li>
-        <li>
-          <a routerLink="/cursos" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <app-icon name="graduation-cap" />Cursos
-          </a>
-        </li>
-      </ul>
-    </nav>
+    <app-main-nav />
 
-    @if (!auth.user()) {
-      <div class="session">
-        <a routerLink="/ingresar" class="btn-login"><app-icon name="log-in" /><span>Ingresar</span></a>
-      </div>
-    }
-  </div>
-</header>
+    <a class="header-search-link" routerLink="/buscar" aria-label="Buscar en el portal">
+      <app-icon name="search" />
+    </a>
 
-<!-- Segundo nivel: la barra personal de quien tiene sesión. Accesos en pestañas; avisos, usuario y salir juntos. -->
-@if (auth.user(); as user) {
-  <div class="session account-bar">
-    <div class="wrap account-inner">
-      <nav #tabs class="tabs" aria-label="Mi espacio">
-        <ul>
-          <li><a routerLink="/mi-area" routerLinkActive="active" ariaCurrentWhenActive="page">Mi área</a></li>
-          <li><a routerLink="/mi-perfil" routerLinkActive="active" ariaCurrentWhenActive="page">Mi perfil</a></li>
-        </ul>
-
-        @if (hasWorkspace()) {
-          <ul>
-            @if (auth.can(Permission.InitiativeManage)) {
-              <li><a routerLink="/mis-iniciativas" routerLinkActive="active" ariaCurrentWhenActive="page">Mis iniciativas</a></li>
-            }
-            @if (auth.can(Permission.ResourceManage)) {
-              <li><a routerLink="/mis-recursos" routerLinkActive="active" ariaCurrentWhenActive="page">Mis recursos</a></li>
-            }
-            @if (auth.can(Permission.CourseManage)) {
-              <li><a routerLink="/mis-cursos" routerLinkActive="active" ariaCurrentWhenActive="page">Mis cursos</a></li>
-            }
-            @if (auth.can(Permission.ContentReview)) {
-              <li><a routerLink="/revision" routerLinkActive="active" ariaCurrentWhenActive="page">Revisión</a></li>
-            }
-            @if (auth.canAny(adminPermissions)) {
-              <li><a routerLink="/administracion" routerLinkActive="active" ariaCurrentWhenActive="page">Administración</a></li>
-            }
-          </ul>
-        }
-      </nav>
-
-      <div class="account">
+    <!-- Sesión: el visitante ve «Ingresar»; con sesión, avisos, quién es y salir en una sola píldora. -->
+    @if (auth.user(); as user) {
+      <div class="session account">
         <a
           routerLink="/notificaciones"
           routerLinkActive="active"
@@ -98,56 +48,134 @@
             <span class="notification-badge" aria-hidden="true">{{ count }}</span>
           }
         </a>
-        <span class="user-pill" [title]="user.email">
+        <a
+          class="user-pill"
+          routerLink="/mi-perfil"
+          [title]="user.displayName + ' · ' + user.email"
+          [attr.aria-label]="'Mi perfil: ' + user.displayName"
+        >
           <span class="avatar" aria-hidden="true">{{ initials(user.displayName) }}</span>
-          <span class="user-name">{{ user.displayName }}</span>
-        </span>
-        <button type="button" class="btn-logout" (click)="logout()"><app-icon name="log-out" /><span>Salir</span></button>
+          <span class="user-name" aria-hidden="true">{{ firstName(user.displayName) }}</span>
+        </a>
+        <button type="button" class="btn-logout" (click)="logout()" title="Salir">
+          <app-icon name="log-out" /><span class="visually-hidden">Salir</span>
+        </button>
       </div>
+    } @else {
+      <div class="session">
+        <a routerLink="/ingresar" class="btn-login"><app-icon name="log-in" /><span>Ingresar</span></a>
+      </div>
+    }
+  </div>
+</header>
+
+<!-- Segundo nivel: los accesos personales, en pestañas, según los permisos de la persona. -->
+@if (auth.user()) {
+  <div class="account-bar">
+    <div class="wrap account-inner">
+      <nav #tabs class="tabs" aria-label="Mi espacio">
+        <ul>
+          <li><a routerLink="/mi-area" routerLinkActive="active" ariaCurrentWhenActive="page">Mi área</a></li>
+          <li><a routerLink="/mi-perfil" routerLinkActive="active" ariaCurrentWhenActive="page">Mi perfil</a></li>
+        </ul>
+
+        <!-- El estudio es un recurso aparte: grupo propio, tras el separador. -->
+        @if (auth.can(Permission.StudyGuide) || auth.can(Permission.MaterialView)) {
+          <ul>
+            @if (auth.can(Permission.StudyGuide)) {
+              <li>
+                <a routerLink="/guia-ia" routerLinkActive="active" ariaCurrentWhenActive="page" class="tab-ai">
+                  <app-icon name="sparkles" />Guía IA
+                </a>
+              </li>
+              <li>
+                <a routerLink="/asistente" routerLinkActive="active" ariaCurrentWhenActive="page" class="tab-ai">
+                  <app-icon name="file-text" />Documentos IA
+                </a>
+              </li>
+            }
+            @if (auth.can(Permission.MaterialView)) {
+              <li>
+                <a routerLink="/material" routerLinkActive="active" ariaCurrentWhenActive="page">
+                  <app-icon name="folder-search" />Material
+                </a>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (hasWorkspace()) {
+          <ul>
+            @if (auth.can(Permission.InitiativeManage)) {
+              <li><a routerLink="/mis-iniciativas" routerLinkActive="active" ariaCurrentWhenActive="page">Mis iniciativas</a></li>
+            }
+            @if (auth.can(Permission.ResourceManage)) {
+              <li><a routerLink="/mis-recursos" routerLinkActive="active" ariaCurrentWhenActive="page">Mis recursos</a></li>
+            }
+            @if (auth.can(Permission.CourseManage)) {
+              <li><a routerLink="/mis-cursos" routerLinkActive="active" ariaCurrentWhenActive="page">Mis cursos</a></li>
+            }
+            @if (auth.can(Permission.MaterialClassify)) {
+              <li><a routerLink="/clasificacion" routerLinkActive="active" ariaCurrentWhenActive="page">Clasificación</a></li>
+            }
+            @if (auth.can(Permission.ContentReview)) {
+              <li><a routerLink="/revision" routerLinkActive="active" ariaCurrentWhenActive="page">Revisión</a></li>
+            }
+            @if (auth.canAny(adminPermissions)) {
+              <li><a routerLink="/administracion" routerLinkActive="active" ariaCurrentWhenActive="page">Administración</a></li>
+            }
+          </ul>
+        }
+      </nav>
     </div>
   </div>
 }
 
+@if (isHome()) {
+  <app-hero-slider [main]="true" />
+}
+
 <app-breadcrumbs />
 
-<main #main id="contenido" class="wrap page" tabindex="-1">
+<main #main id="contenido" class="wrap page" tabindex="-1" appScrollReveal>
   <router-outlet />
 </main>
 
-<footer class="site-footer on-dark">
+<footer class="site-footer on-dark" appReveal appRevealRepeat>
   <div class="wrap footer-main">
     <div>
       <div class="footer-brand">
         <img src="/logo-ucaldas.png" alt="Universidad de Caldas" onerror="this.style.display='none'">
         <p>Centro Virtual de Salud Pública <span>Facultad de Ciencias para la Salud</span></p>
       </div>
-      <p>
-        Plataforma de gestión del conocimiento y oferta formativa para fortalecer la salud pública y el bienestar en los
-        territorios de Caldas y Colombia.
-      </p>
-    </div>
-
-    <div>
-      <h2>Plataforma</h2>
-      <ul>
-        <li><a routerLink="/iniciativas">Iniciativas y proyectos</a></li>
-        <li><a routerLink="/recursos">Repositorio de recursos</a></li>
-        <li><a routerLink="/cursos">Catálogo de cursos</a></li>
-        <li><a routerLink="/ingresar">Acceso a gestión</a></li>
+      <p>Un espacio para conectar conocimiento, comunidad y territorio en Caldas y Colombia.</p>
+      <ul class="footer-inline">
+        <li><a href="https://www.ucaldas.edu.co" target="_blank" rel="noopener">Portal institucional<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+        <li><a href="https://itmsi.libsteps.com/CBUC/" target="_blank" rel="noopener">Bibliotecas<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
       </ul>
     </div>
 
     <div>
-      <h2>Universidad de Caldas</h2>
+      <h2>Explora</h2>
       <ul>
-        <li><a href="https://www.ucaldas.edu.co" target="_blank" rel="noopener">Portal institucional</a></li>
-        <li><a href="https://virtual.ucaldas.edu.co" target="_blank" rel="noopener">Campus UCaldas Virtual (Moodle)</a></li>
-        <li><a href="https://itmsi.libsteps.com/CBUC/" target="_blank" rel="noopener">Sistema de bibliotecas</a></li>
+        @for (section of sections; track section.id) {
+          <li><a [routerLink]="section.route">{{ section.label }}</a></li>
+        }
       </ul>
     </div>
 
     <div>
-      <h2>Contacto y ubicación</h2>
+      <h2>Tu ruta</h2>
+      <ul>
+        @for (audience of audiences; track audience.slug) {
+          <li><a [routerLink]="['/ruta', audience.slug]">{{ audience.title }}</a></li>
+        }
+        <li><a [href]="aula" target="_blank" rel="noopener">Aula virtual (Moodle)<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Hablemos</h2>
       <ul class="footer-contact">
         <li><app-icon name="map-pin" /><span>Calle 65 No 26-10, Manizales, Caldas</span></li>
         <li><app-icon name="phone" /><a href="tel:+5768781500">(+57 6) 878 1500</a></li>

@@ -8,7 +8,12 @@ import { Api } from './core/api';
 import { AuthService } from './core/auth';
 import { ADMIN_PERMISSIONS, Permission } from './core/models';
 import { Breadcrumbs } from './shared/breadcrumbs';
+import { HeroSlider } from './shared/hero-slider';
 import { Icon } from './shared/icon';
+import { MainNav } from './shared/main-nav';
+import { Reveal } from './shared/reveal';
+import { ScrollReveal } from './shared/scroll-reveal';
+import { AUDIENCES, AULA_VIRTUAL, SECTIONS } from './shared/site-map';
 
 /** Permisos que abren alguna vista del espacio de trabajo. */
 const WORKSPACE_PERMISSIONS: string[] = [
@@ -16,12 +21,13 @@ const WORKSPACE_PERMISSIONS: string[] = [
   Permission.ResourceManage,
   Permission.CourseManage,
   Permission.ContentReview,
+  Permission.MaterialClassify,
   ...ADMIN_PERMISSIONS,
 ];
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Breadcrumbs, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Breadcrumbs, HeroSlider, Icon, MainNav, Reveal, ScrollReveal],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -39,6 +45,9 @@ export class App implements OnInit {
   protected readonly adminPermissions = ADMIN_PERMISSIONS;
   protected readonly hasWorkspace = computed(() => this.auth.canAny(WORKSPACE_PERMISSIONS));
 
+  protected readonly sections = SECTIONS;
+  protected readonly audiences = AUDIENCES;
+  protected readonly aula = AULA_VIRTUAL;
   /** Notificaciones sin leer, como la campana de Moodle. */
   protected readonly unread = signal(0);
   /** Una marca por valor: cuando el numero cambia, el pulso de la campana vuelve a empezar. */
@@ -48,6 +57,9 @@ export class App implements OnInit {
 
   /** Ruta de la ultima pagina visitada, sin parametros; `null` antes de la primera navegacion. */
   private readonly path = signal<string | null>(null);
+
+  /** Solo la portada abre con el carrusel de bienvenida; cada seccion tiene su propia cabecera. */
+  protected readonly isHome = computed(() => this.path() === '/');
 
   constructor() {
     // Con sesion, el contador se carga al entrar y se refresca al navegar.
@@ -112,6 +124,10 @@ export class App implements OnInit {
       .slice(0, 2)
       .map((word) => word[0].toUpperCase())
       .join('');
+  }
+
+  protected firstName(name: string): string {
+    return name.split(/\s+/)[0] ?? name;
   }
 
   private async refreshUnread(): Promise<void> {
