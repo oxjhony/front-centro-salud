@@ -243,18 +243,32 @@ button.chip {
   }
 }
 
-/* ----------------------------------------------------------------- Portada: rutas por público */
+/* ----------------------------------------------------------------- Portada: ritmo y jerarquía
+ * La portada respira más que las páginas interiores y sus títulos de sección bajan un punto,
+ * para que el titular del carrusel siga siendo lo más grande de la pantalla. */
+.page > .home > :is(section, nav, app-villa-feature, a) + :is(section, nav, app-villa-feature, a) {
+  margin-top: clamp(3rem, 2rem + 3vw, 5.5rem);
+}
+
+.home .section-head {
+  margin-bottom: 28px;
+
+  h2 {
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+    letter-spacing: -0.03em;
+  }
+}
+
+/* ----------------------------------------------------------------- Portada: rutas por público
+ * Una sola franja clara con cuatro accesos iguales: icono, nombre y una línea que dice para qué. */
 .audiences {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 6px;
+  padding: 8px;
   border-radius: var(--uc-radio-xl);
   background-color: var(--uc-superficie-alt);
 
   .audiences-label {
     margin: 0;
-    padding: 14px 22px 4px;
+    padding: 14px 20px 6px;
     color: var(--uc-esmeralda);
     font-size: 0.8125rem;
     font-weight: 700;
@@ -265,72 +279,103 @@ button.chip {
   ul {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  li {
-    position: relative;
-  }
-
-  /* Separador fino entre rutas, sin tocar las esquinas redondeadas del enlace. */
-  li + li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 18px;
-    bottom: 18px;
-    width: 1px;
-    background-color: var(--uc-borde);
-  }
-
   a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 76px;
-    padding: 16px 22px;
+    display: grid;
+    /* Icono y flecha arriba; nombre y línea debajo, con todo el ancho de la columna. */
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'icon go'
+      'text text';
+    align-items: start;
+    gap: 14px;
+    height: 100%;
+    padding: 18px 20px 20px;
     border-radius: var(--uc-radio-lg);
-    color: var(--uc-verde-principal);
-    font-family: var(--uc-fuente-titulos);
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+    color: var(--uc-texto);
     text-decoration: none;
     transition:
       background-color var(--uc-mov-medio) var(--uc-curva),
-      box-shadow var(--uc-mov-medio) var(--uc-curva);
-
-    .icon {
-      flex: none;
-      color: var(--uc-esmeralda);
-      font-size: 1.3rem;
-      transition:
-        transform var(--uc-mov-medio) var(--uc-curva-rebote),
-        color var(--uc-mov-medio) var(--uc-curva);
-    }
+      box-shadow var(--uc-mov-medio) var(--uc-curva),
+      transform var(--uc-mov-medio) var(--uc-curva);
 
     &:hover {
       background-color: var(--uc-superficie);
       box-shadow: var(--uc-sombra);
-      color: var(--uc-verde-principal);
+      color: var(--uc-texto);
+      transform: translateY(-3px);
 
-      .icon {
+      .route-icon {
+        background-color: var(--uc-esmeralda);
+        color: #ffffff;
+      }
+
+      .route-go {
         color: var(--uc-dorado-firme);
         transform: translate(3px, -3px) scale(1.15);
       }
     }
   }
+
+  .route-icon {
+    grid-area: icon;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--uc-menta-tint);
+    color: var(--uc-esmeralda);
+    font-size: 1.2rem;
+    transition:
+      background-color var(--uc-mov-medio) var(--uc-curva),
+      color var(--uc-mov-medio) var(--uc-curva);
+  }
+
+  .route-text {
+    grid-area: text;
+    display: grid;
+    gap: 4px;
+
+    strong {
+      color: var(--uc-verde-principal);
+      font-family: var(--uc-fuente-titulos);
+      font-size: 1.05rem;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    span {
+      color: var(--uc-texto-suave);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+  }
+
+  .route-go {
+    grid-area: go;
+    justify-self: end;
+    margin-top: 4px;
+    color: var(--uc-esmeralda);
+    font-size: 1.15rem;
+    transition:
+      transform var(--uc-mov-medio) var(--uc-curva-rebote),
+      color var(--uc-mov-medio) var(--uc-curva);
+  }
 }
 
-/* ----------------------------------------------------------------- Portada: tarjetas de temas */
+/* ----------------------------------------------------------------- Portada: tarjetas de temas
+ * Compactas y sin adornos que compitan con el título: icono, nombre, una línea y la flecha.
+ * Al pasar el cursor el icono late y una línea de pulso cruza el pie de la tarjeta. */
 .topic-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -338,69 +383,79 @@ button.chip {
 
 .topic-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 22px 22px 26px;
   overflow: hidden;
   border: 1px solid var(--uc-borde);
   border-radius: var(--uc-radio-lg);
   background-color: var(--uc-superficie);
   @include lift;
 
+  /* Línea de pulso que avanza por el pie de la tarjeta al pasar el cursor. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 2px 0;
+    height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cpath d='M0 16h56l6-12 8 22 7-16 5 6h78' fill='none' stroke='%23a7f3d0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x 0 0 / 114px 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--uc-mov-medio) ease;
+  }
+
+  .topic-icon {
+    width: 48px;
+    height: 48px;
+    background-color: var(--uc-menta-tint);
+    color: var(--uc-esmeralda);
+    font-size: 1.25rem;
+    transition:
+      background-color var(--uc-mov-medio) var(--uc-curva),
+      color var(--uc-mov-medio) var(--uc-curva);
+  }
+
   h3 {
-    margin: 0 0 6px;
-    font-size: 1.3rem;
+    margin: 2px 0 4px;
+    font-size: 1.12rem;
     font-weight: 800;
     letter-spacing: -0.02em;
+    line-height: 1.25;
 
     a {
-      color: inherit;
+      color: var(--uc-verde-principal);
       text-decoration: none;
       @include stretched-link;
     }
   }
 
   p {
-    margin: 0 0 14px;
+    margin: 0;
     color: var(--uc-texto-suave);
+    font-size: 0.95rem;
+    line-height: 1.45;
   }
 
   &:hover {
     border-color: var(--uc-esmeralda);
 
     .topic-icon {
+      background-color: var(--uc-esmeralda);
+      color: #ffffff;
       animation: uc-latido 1.2s ease-in-out infinite;
     }
 
-    .topic-visual::after {
-      animation: uc-pulso-cinta 2.4s linear infinite;
+    &::after {
       opacity: 1;
+      animation: uc-pulso-cinta 2.4s linear infinite;
     }
 
-    .topic-go .icon {
+    .topic-go {
+      color: var(--uc-dorado-firme);
       transform: translateX(4px);
     }
-  }
-}
-
-.topic-visual {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 104px;
-  padding: 18px 24px;
-  overflow: hidden;
-  background-color: var(--uc-menta-suave);
-
-  /* Una línea de pulso cruza la franja al pasar el cursor. */
-  &::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 14px 0;
-    height: 28px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cpath d='M0 16h56l6-12 8 22 7-16 5 6h78' fill='none' stroke='%23a7f3d0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x 0 0 / 160px 28px;
-    opacity: 0;
-    transition: opacity var(--uc-mov-medio) ease;
   }
 }
 
@@ -417,36 +472,13 @@ button.chip {
   font-size: 1.5rem;
 }
 
-.topic-num {
-  position: relative;
-  z-index: 1;
-  color: var(--uc-esmeralda);
-  font-family: var(--uc-fuente-titulos);
-  font-size: 2.8rem;
-  font-weight: 300;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-  opacity: 0.7;
-}
-
-.topic-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 22px 24px 24px;
-}
-
 .topic-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
+  align-self: center;
   color: var(--uc-esmeralda);
-  font-weight: 700;
-
-  .icon {
-    transition: transform var(--uc-mov-medio) var(--uc-curva);
-  }
+  font-size: 1.15rem;
+  transition:
+    transform var(--uc-mov-medio) var(--uc-curva),
+    color var(--uc-mov-medio) var(--uc-curva);
 }
 
 /* ----------------------------------------------------------------- Bloque destacado (la huerta) */
@@ -583,45 +615,46 @@ button.chip {
   }
 }
 
-/* Franja de estudio: el asistente con IA y el material ordenado, con su destello dorado. */
+/* Cierre de la portada para estudiantes: franja clara (el pie ya es oscuro) con su destello dorado. */
 .study-strip {
-  --uc-foco: var(--uc-dorado-vivo);
-
   position: relative;
   isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 18px;
-  margin-top: 28px;
-  padding: 20px 24px;
+  gap: 14px 20px;
+  padding: 22px 26px;
   overflow: hidden;
-  border-radius: var(--uc-radio-lg);
-  background: linear-gradient(120deg, var(--uc-verde-principal), var(--uc-verde-oscuro));
-  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--uc-menta-borde);
+  border-radius: var(--uc-radio-xl);
+  background-color: var(--uc-menta-suave);
+  color: var(--uc-texto);
   text-decoration: none;
   @include lift;
 
   &::before {
     content: '';
     position: absolute;
-    inset: 0 0 0 40%;
+    inset: 0 0 0 45%;
     z-index: -1;
-    background-color: #ffffff;
-    opacity: 0.08;
+    background-color: var(--uc-esmeralda);
+    opacity: 0.07;
     -webkit-mask: url('/relieve.svg') center / cover no-repeat;
     mask: url('/relieve.svg') center / cover no-repeat;
   }
 
   > span:nth-child(2) {
     flex: 1 1 320px;
+    color: var(--uc-texto-suave);
   }
 
   strong {
     display: block;
-    color: var(--uc-dorado-vivo);
+    margin-bottom: 2px;
+    color: var(--uc-verde-principal);
     font-family: var(--uc-fuente-titulos);
-    font-size: 1.15rem;
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
   }
 
   .study-go {
@@ -631,8 +664,8 @@ button.chip {
     min-height: 44px;
     padding: 8px 22px;
     border-radius: var(--uc-radio-pill);
-    background-color: var(--uc-dorado-vivo);
-    color: var(--uc-verde-oscuro);
+    background-color: var(--uc-esmeralda);
+    color: #ffffff;
     font-weight: 700;
 
     .icon {
@@ -641,7 +674,8 @@ button.chip {
   }
 
   &:hover {
-    color: #ffffff;
+    border-color: var(--uc-esmeralda);
+    color: var(--uc-texto);
 
     .study-go .icon {
       transform: translateX(4px);
@@ -656,12 +690,29 @@ button.chip {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: var(--uc-verde-principal);
   color: var(--uc-dorado-vivo);
   font-size: 1.4rem;
 
   .icon {
     animation: tab-ai-twinkle 4.5s var(--uc-curva) infinite;
+  }
+}
+
+/* Investigación: el título y su acción a un lado, la lista al otro. */
+.home-split {
+  display: grid;
+  gap: 8px 64px;
+
+  > .section-head .button {
+    margin-top: 22px;
+  }
+}
+
+@media (min-width: 960px) {
+  .home-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    align-items: start;
   }
 }
 
@@ -671,46 +722,83 @@ button.chip {
   list-style: none;
 
   > li {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
-    gap: 8px 32px;
-    padding: 24px 8px;
+    gap: 16px;
+    padding: 20px 14px;
     border-top: 1px solid var(--uc-borde);
-    transition:
-      background-color var(--uc-mov-medio) var(--uc-curva),
-      padding var(--uc-mov-medio) var(--uc-curva);
+    border-radius: 2px;
+    transition: background-color var(--uc-mov-medio) var(--uc-curva);
 
     &:last-child {
       border-bottom: 1px solid var(--uc-borde);
     }
 
     &:hover {
-      padding-left: 18px;
       background-color: var(--uc-superficie-alt);
+
+      .news-icon {
+        background-color: var(--uc-esmeralda);
+        color: #ffffff;
+      }
+
+      .news-go {
+        color: var(--uc-dorado-firme);
+        transform: translateX(4px);
+      }
     }
   }
 
-  strong {
-    color: var(--uc-verde-principal);
-    font-family: var(--uc-fuente-titulos);
-    font-size: 1.15rem;
+  h3 {
+    margin: 2px 0 4px;
+    font-size: 1.12rem;
     letter-spacing: -0.015em;
+
+    a {
+      color: var(--uc-verde-principal);
+      text-decoration: none;
+      @include stretched-link;
+    }
   }
 
   p {
     margin: 0;
     color: var(--uc-texto-suave);
   }
+}
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 36px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
+.news-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--uc-menta-tint);
+  color: var(--uc-esmeralda);
+  font-size: 1.15rem;
+  transition:
+    background-color var(--uc-mov-medio) var(--uc-curva),
+    color var(--uc-mov-medio) var(--uc-curva);
+}
+
+.news-go {
+  align-self: center;
+  color: var(--uc-esmeralda);
+  font-size: 1.15rem;
+  transition:
+    transform var(--uc-mov-medio) var(--uc-curva),
+    color var(--uc-mov-medio) var(--uc-curva);
+}
+
+/* Tres columnas de lectura: el resumen se corta en tres líneas para que las columnas igualen. */
+.home .resource-rows > li > p:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 /* ----------------------------------------------------------------- Temas: índice y página */
@@ -1350,38 +1438,47 @@ section:target > .section-head,
 
 /* ----------------------------------------------------------------- Pantallas pequeñas */
 @media (max-width: 1023.98px) {
-  .audiences ul {
+  .audiences ul,
+  .topic-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .audiences li:nth-child(3)::before {
-    display: none;
   }
 }
 
 @media (max-width: 759.98px) {
-  .news-rows li {
-    grid-template-columns: 1fr;
-  }
-
   .feature::before {
     inset: 0;
   }
 }
 
-@media (max-width: 479.98px) {
-  .audiences ul {
+@media (max-width: 639.98px) {
+  .audiences ul,
+  .topic-cards {
     grid-template-columns: 1fr;
   }
 
-  .audiences li + li::before {
-    display: block;
-    inset: 0 18px auto;
-    width: auto;
-    height: 1px;
+  /* En una columna vuelve a ser una fila: icono, texto y flecha. */
+  .audiences a {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'icon text go';
+    padding: 12px 14px 14px;
   }
 
-  .audiences a {
-    min-height: 60px;
+  .topic-card {
+    gap: 14px;
+    padding: 16px 18px 20px;
+
+    .topic-icon {
+      width: 42px;
+      height: 42px;
+      font-size: 1.1rem;
+    }
+  }
+
+  .news-rows > li {
+    padding-inline: 4px;
+  }
+
+  .study-strip {
+    padding: 20px;
   }
 }

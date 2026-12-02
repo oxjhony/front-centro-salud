@@ -4,7 +4,7 @@ import { afterNextRender, DestroyRef, Directive, ElementRef, inject } from '@ang
  * Lo que aparece al llegar a el: los bloques de primer nivel de cada pagina (secciones, titulos,
  * formularios, tablas) y los elementos de las cuadriculas de tarjetas, que entran en cadena.
  */
-const TARGETS = 'main > * > *, .cards > li, .index-list > li, .pillars > div';
+const TARGETS = 'main > * > *, .cards > li, .index-list > li, .pillars > div, .topic-cards > li, .audiences li, .news-rows > li';
 
 /** Lo que ya trae su propia animacion de aparicion (`appReveal`): no se anima dos veces. */
 const SKIP = '[appreveal], .reveal';

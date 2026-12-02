@@ -469,7 +469,7 @@ app-reveal-text .word {
   /* Las ilustraciones quedan quietas y completas: la línea de pulso dibujada, los corazones a la vista. */
   .art *,
   .topic-icon,
-  .topic-visual::after {
+  .topic-card::after {
     animation: none !important;
   }
 

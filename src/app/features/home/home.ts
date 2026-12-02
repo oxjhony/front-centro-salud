@@ -10,73 +10,88 @@ import { VillaFeature } from '../community/villa-feature';
 
 const DETAIL_ROUTE: Record<SearchableType, string> = { initiatives: '/iniciativas', resources: '/recursos', courses: '/cursos' };
 
+/** Lo que la portada dice de cada ruta en una línea, con su icono (el resto vive en la página de la ruta). */
+const AUDIENCE_CARD: Record<string, { icon: string; tagline: string }> = {
+  'comunidad-y-familias': { icon: 'users', tagline: 'Cuidarte, cuidar a los tuyos y conocer tu territorio.' },
+  estudiantes: { icon: 'graduation-cap', tagline: 'El material de tus cursos y estudio con IA.' },
+  'docentes-e-investigadores': { icon: 'microscope', tagline: 'Publica, enseña y encuentra con quién colaborar.' },
+  'profesionales-e-instituciones': { icon: 'briefcase', tagline: 'Actualización, evidencia y trabajo conjunto.' },
+};
+
 /**
- * Portada: después del carrusel, cuatro rutas por público, los temas de la vida cotidiana, la
- * huerta comunitaria, lo último publicado y la investigación. Es la alternativa híbrida de la
- * propuesta: se entra por una pregunta cotidiana o por una tarea académica.
+ * Portada. Después del carrusel, de lo general a lo particular y alternando el peso visual:
+ *   1. Rutas por público (franja clara y compacta: «¿quién eres?»).
+ *   2. Temas de la vida cotidiana (tarjetas compactas en rejilla de tres).
+ *   3. La huerta comunitaria (el único bloque oscuro entre el carrusel y el pie).
+ *   4. Lo último publicado (tres columnas de lectura).
+ *   5. Investigación (título a un lado y lista al otro, para romper la repetición de encabezados).
+ *   6. Cierre para estudiantes (franja clara).
+ * Cada sección tiene una sola acción secundaria, alineada con su título.
  */
 @Component({
   selector: 'app-home',
+  host: { class: 'home' },
   imports: [RouterLink, DatePipe, LabelPipe, Icon, VillaFeature],
   template: `
-    <!-- Accesos por público -->
+    <!-- 1. Rutas por público -->
     <nav class="audiences" aria-label="Rutas por público">
       <p class="audiences-label">Elige tu ruta</p>
       <ul>
         @for (audience of audiences; track audience.slug) {
           <li>
             <a [routerLink]="['/ruta', audience.slug]">
-              <span>{{ audience.title }}</span>
-              <app-icon name="arrow-up-right" />
+              <span class="route-icon" aria-hidden="true"><app-icon [name]="audience.icon" /></span>
+              <span class="route-text">
+                <strong>{{ audience.title }}</strong>
+                <span>{{ audience.tagline }}</span>
+              </span>
+              <app-icon class="route-go" name="arrow-up-right" />
             </a>
           </li>
         }
       </ul>
     </nav>
 
-    <!-- Temas -->
+    <!-- 2. Temas -->
     <section aria-labelledby="topics-title">
       <header class="section-head row">
         <div>
-          <p class="eyebrow">Encuentra tu tema</p>
-          <h2 id="topics-title">Información para la vida cotidiana</h2>
-          <p>Explora por interés, etapa de vida o necesidades de aprendizaje.</p>
+          <p class="eyebrow">Temas de salud</p>
+          <h2 id="topics-title">¿Sobre qué quieres saber?</h2>
+          <p>Explora por interés, etapa de vida o necesidad.</p>
         </div>
         <a class="button secondary" routerLink="/temas">Todos los temas<app-icon name="arrow-right" /></a>
       </header>
 
       <ul class="topic-cards">
-        @for (topic of topics; track topic.slug; let index = $index) {
+        @for (topic of topics; track topic.slug) {
           <li class="topic-card">
-            <div class="topic-visual" aria-hidden="true">
-              <span class="topic-icon"><app-icon [name]="topic.icon" /></span>
-              <span class="topic-num">0{{ index + 1 }}</span>
-            </div>
-            <div class="topic-body">
+            <span class="topic-icon" aria-hidden="true"><app-icon [name]="topic.icon" /></span>
+            <div>
               <h3><a [routerLink]="['/temas', topic.slug]">{{ topic.title }}</a></h3>
               <p>{{ topic.text }}</p>
-              <span class="topic-go" aria-hidden="true">Explorar<app-icon name="arrow-right" /></span>
             </div>
+            <app-icon class="topic-go" name="arrow-right" />
           </li>
         }
       </ul>
     </section>
 
-    <!-- Voces del territorio -->
+    <!-- 3. Voces del territorio -->
     <app-villa-feature />
 
-    <!-- Aprender y compartir -->
-    <section aria-labelledby="learn-title">
-      <header class="section-head row">
-        <div>
-          <p class="eyebrow">Aprender y compartir</p>
-          <h2 id="learn-title">Recursos para diferentes miradas</h2>
-          <p>Lo último que el Centro publicó, revisado por su equipo docente.</p>
-        </div>
-        <a class="button secondary" routerLink="/recursos">Biblioteca de recursos<app-icon name="arrow-right" /></a>
-      </header>
+    <!-- 4. Lo último publicado -->
+    @if (recent().length) {
+      <section aria-labelledby="recent-title">
+        <header class="section-head row">
+          <div>
+            <p class="eyebrow">Aprender y compartir</p>
+            <h2 id="recent-title">Lo último publicado</h2>
+            <p>Recursos, cursos e iniciativas revisados por el equipo docente.</p>
+          </div>
+          <a class="button secondary" routerLink="/recursos">Biblioteca de recursos<app-icon name="arrow-right" /></a>
+        </header>
 
-      @if (recent().length) {
         <ul class="resource-rows">
           @for (hit of recent(); track hit.type + hit.id) {
             <li>
@@ -86,67 +101,69 @@ const DETAIL_ROUTE: Record<SearchableType, string> = { initiatives: '/iniciativa
             </li>
           }
         </ul>
-      }
+      </section>
+    }
 
-      <a class="study-strip" routerLink="/ruta/estudiantes">
-        <span class="study-icon" aria-hidden="true"><app-icon name="sparkles" /></span>
-        <span>
-          <strong>¿Estudias en la Facultad?</strong>
-          Encuentra el material de tus cursos ordenado por tema y pregúntale al asistente de estudio con IA.
-        </span>
-        <span class="study-go">Empezar<app-icon name="arrow-right" /></span>
-      </a>
-    </section>
-
-    <!-- Investigación y colaboración -->
-    <section aria-labelledby="research-title">
-      <header class="section-head row">
-        <div>
-          <p class="eyebrow">Investigación y colaboración</p>
-          <h2 id="research-title">Conoce qué se está haciendo</h2>
-          <p>Proyectos, producción científica y espacios de encuentro.</p>
-        </div>
+    <!-- 5. Investigación y colaboración -->
+    <section class="home-split" aria-labelledby="research-title">
+      <header class="section-head">
+        <p class="eyebrow">Investigación y colaboración</p>
+        <h2 id="research-title">Conoce qué se está haciendo</h2>
+        <p>Proyectos, producción científica y espacios de encuentro.</p>
         <a class="button secondary" routerLink="/iniciativas">Investigación y proyectos<app-icon name="arrow-right" /></a>
       </header>
 
       <ul class="news-rows">
         @for (row of news; track row.title) {
           <li>
-            <strong>{{ row.title }}</strong>
-            <p>{{ row.text }}</p>
-            <a [routerLink]="row.route" [fragment]="row.fragment">{{ row.action }}<app-icon name="arrow-right" /></a>
+            <span class="news-icon" aria-hidden="true"><app-icon [name]="row.icon" /></span>
+            <div>
+              <h3><a [routerLink]="row.route" [fragment]="row.fragment">{{ row.title }}</a></h3>
+              <p>{{ row.text }}</p>
+            </div>
+            <app-icon class="news-go" name="arrow-right" />
           </li>
         }
       </ul>
     </section>
+
+    <!-- 6. Cierre para estudiantes -->
+    <a class="study-strip" routerLink="/ruta/estudiantes">
+      <span class="study-icon" aria-hidden="true"><app-icon name="sparkles" /></span>
+      <span>
+        <strong>¿Estudias en la Facultad?</strong>
+        Encuentra el material de tus cursos ordenado por tema y pregúntale al asistente de estudio con IA.
+      </span>
+      <span class="study-go">Empezar<app-icon name="arrow-right" /></span>
+    </a>
   `,
 })
 export class Home {
   private readonly api = inject(Api);
 
-  protected readonly audiences = AUDIENCES;
+  protected readonly audiences = AUDIENCES.map((audience) => ({ ...audience, ...AUDIENCE_CARD[audience.slug] }));
   protected readonly topics = FEATURED_TOPICS;
   protected readonly recent = signal<SearchHit[]>([]);
 
   protected readonly news = [
     {
       title: 'Todos los proyectos',
-      text: 'Iniciativas de investigación y proyección con sus territorios, tipos y resultados.',
-      action: 'Explorar proyectos',
+      text: 'Investigación y proyección con sus territorios, tipos y resultados.',
+      icon: 'microscope',
       route: '/iniciativas',
       fragment: 'proyectos',
     },
     {
       title: 'Resultados para la comunidad',
-      text: 'Publicaciones y tesis acompañadas de resúmenes comprensibles y materiales de apropiación social.',
-      action: 'Ver resultados',
+      text: 'Publicaciones y tesis con resúmenes comprensibles y materiales de apropiación social.',
+      icon: 'book-open-check',
       route: '/iniciativas',
       fragment: 'resultados',
     },
     {
       title: 'Actualidad y agenda',
-      text: 'Próximas actividades del Centro. Aquí se publicarán únicamente eventos confirmados.',
-      action: 'Ver agenda',
+      text: 'Próximas actividades del Centro. Solo se publican eventos confirmados.',
+      icon: 'calendar',
       route: '/quienes-somos',
       fragment: 'agenda',
     },
