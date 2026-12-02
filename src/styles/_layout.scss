@@ -1,8 +1,9 @@
 /*
  * Estructura de la página. Dos niveles de navegación y ninguno escondido:
- *   1. Portal público: identidad, buscador y sesión; debajo, las seis secciones con sus paneles
+ *   1. Cabecera en una sola fila: identidad, las seis secciones con sus paneles, buscar y sesión
  *      (en pantallas pequeñas las secciones pasan a la barra inferior).
- *   2. Barra personal (bajo la cabecera, solo con sesión): pestañas de lo que la persona usa y gestiona.
+ *   2. Barra personal (una línea fina bajo la cabecera, solo con sesión): pestañas de lo que la
+ *      persona usa y gestiona.
  * Las migas de pan dicen siempre dónde está la persona.
  */
 
@@ -103,64 +104,11 @@
   }
 }
 
-/* ----------------------------------------------------------------- Buscador de la cabecera
- * Una píldora como la del carrusel, más compacta: siempre a mano, en todas las páginas. */
-.header-search {
-  display: flex;
-  flex: 1 1 360px;
-  align-items: center;
-  gap: 8px;
-  max-width: 520px;
-  margin-inline: auto;
-  padding: 4px 4px 4px 18px;
-  border: 1.5px solid var(--uc-borde-firme);
-  border-radius: var(--uc-radio-pill);
-  background-color: var(--uc-superficie);
-  transition: border-color var(--uc-mov-rapido) ease;
-
-  > app-icon {
-    color: var(--uc-texto-suave);
-  }
-
-  input[type='search'] {
-    flex: 1;
-    min-width: 0;
-    min-height: 38px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font-size: 0.95rem;
-
-    &:focus-visible {
-      outline: none;
-    }
-  }
-
-  button {
-    min-height: 38px;
-    padding: 6px 18px;
-    font-size: 0.9rem;
-
-    &:focus-visible {
-      outline-offset: 2px;
-    }
-  }
-
-  &:hover {
-    border-color: var(--uc-esmeralda);
-  }
-
-  /* El foco del campo se dibuja en toda la píldora. */
-  &:has(input:focus-visible) {
-    border-color: var(--uc-esmeralda);
-    outline: 3px solid var(--uc-foco);
-    outline-offset: 3px;
-  }
-}
-
-/* En pantallas pequeñas el buscador se vuelve un botón redondo que lleva a «Buscar». */
+/* ----------------------------------------------------------------- Buscar
+ * Un botón redondo que lleva a «Buscar»: el campo grande vive en la portada y en esa página.
+ * Así la cabecera cabe en una sola fila con el menú. */
 .header-search-link {
-  display: none;
+  display: inline-grid;
   place-items: center;
   flex: none;
   width: 44px;
@@ -184,16 +132,21 @@
 /* ----------------------------------------------------------------- Navegación principal
  * Seis secciones; cada una abre un panel con sus destinos. El marcador dorado de «estás aquí»
  * crece desde el centro bajo la sección actual y bajo la que tiene el panel abierto. */
-.main-nav {
-  position: relative;
-  border-top: 1px solid var(--uc-borde);
-  background-color: var(--uc-superficie);
+app-main-nav {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Sin posición propia: el panel desplegable se ancla a la cabecera y baja a todo el ancho. */
+.main-nav > .wrap {
+  width: auto;
 }
 
 .main-nav-list {
   display: flex;
-  justify-content: space-between;
-  gap: 4px;
+  justify-content: center;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -201,11 +154,11 @@
 
 button.main-nav-trigger {
   position: relative;
-  gap: 8px;
-  min-height: var(--uc-alto-menu);
+  gap: 6px;
+  min-height: 44px;
   padding: 8px 14px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--uc-radio-pill);
   background-color: transparent;
   color: var(--uc-texto-suave);
   font-size: 0.975rem;
@@ -226,11 +179,11 @@ button.main-nav-trigger {
   &::after {
     content: '';
     position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 0;
+    left: 16px;
+    right: 16px;
+    bottom: 3px;
     height: 3px;
-    border-radius: 3px 3px 0 0;
+    border-radius: 3px;
     background-color: var(--uc-dorado-firme);
     transform: scaleX(0);
     transition: transform var(--uc-mov-medio) var(--uc-curva);
@@ -421,7 +374,6 @@ button.main-nav-trigger {
 /* ----------------------------------------------------------------- Ingreso (visitante) */
 .site-header .session {
   flex: none;
-  margin-left: auto;
 }
 
 .btn-login {
@@ -454,7 +406,7 @@ button.main-nav-trigger {
  * Los accesos de la persona como pestañas: su área, su perfil, la guía y, tras el separador, lo
  * que gestiona. Avisos, quién es y salir van arriba, en la cabecera. */
 .account-bar {
-  background-color: var(--uc-superficie-alt);
+  background-color: var(--uc-superficie);
   border-bottom: 1px solid var(--uc-borde);
 
   .account-inner {
@@ -470,7 +422,6 @@ button.main-nav-trigger {
   min-width: 0;
   /* La pestaña activa pisa la línea inferior de la barra: queda unida a la página. */
   margin-bottom: -1px;
-  padding-top: 8px;
   overflow-x: auto;
   scrollbar-width: none;
 
@@ -497,13 +448,10 @@ button.main-nav-trigger {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 46px;
-    padding: 8px 15px;
-    border: 1px solid transparent;
-    border-bottom: 0;
-    border-radius: var(--uc-radio) var(--uc-radio) 0 0;
+    min-height: 44px;
+    padding: 8px 14px;
     color: var(--uc-texto-suave);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -519,13 +467,11 @@ button.main-nav-trigger {
       outline-offset: -3px;
     }
 
-    /* Estás aquí: la pestaña toma el color de la página y lleva el marcador dorado. */
+    /* Estás aquí: la pestaña lleva el marcador dorado abajo, como la sección actual del menú. */
     &.active {
-      border-color: var(--uc-borde);
-      background-color: var(--uc-fondo);
       color: var(--uc-verde-principal);
       font-weight: 700;
-      box-shadow: inset 0 3px 0 var(--uc-dorado-firme);
+      box-shadow: inset 0 -3px 0 var(--uc-dorado-firme);
     }
   }
 }
@@ -901,7 +847,7 @@ button.btn-logout {
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1159.98px) {
+@media (min-width: 1024px) and (max-width: 1279.98px) {
   .brand .brand-name {
     display: none;
   }
@@ -920,16 +866,8 @@ button.btn-logout {
     gap: 10px;
   }
 
-  .header-search {
-    display: none;
-  }
-
-  .header-search-link {
-    display: inline-grid;
-  }
-
-  .site-header .session {
-    margin-left: 0;
+  app-main-nav {
+    display: contents;
   }
 
   /* Las seis secciones bajan al alcance del pulgar, siempre a la vista; cada una abre su página. */
@@ -937,6 +875,8 @@ button.btn-logout {
     position: fixed;
     inset: auto 0 0 0;
     z-index: 1000;
+    border-top: 1px solid var(--uc-borde);
+    background-color: var(--uc-superficie);
     padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: 0 -10px 24px -18px rgba(2, 44, 34, 0.45);
 
@@ -1081,6 +1021,11 @@ button.btn-logout {
     .brand-name {
       font-size: 0.875rem;
     }
+  }
+
+  /* Con sesión la píldora de avisos, avatar y salir no cabe junto al nombre: queda el logo. */
+  .site-header:has(.account) .brand .brand-name {
+    display: none;
   }
 
   .btn-login {

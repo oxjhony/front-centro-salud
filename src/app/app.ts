@@ -2,7 +2,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, OnInit, PLATFORM_ID, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Api } from './core/api';
@@ -28,7 +27,7 @@ const WORKSPACE_PERMISSIONS: string[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule, Breadcrumbs, HeroSlider, Icon, MainNav, Reveal, ScrollReveal],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Breadcrumbs, HeroSlider, Icon, MainNav, Reveal, ScrollReveal],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -49,9 +48,6 @@ export class App implements OnInit {
   protected readonly sections = SECTIONS;
   protected readonly audiences = AUDIENCES;
   protected readonly aula = AULA_VIRTUAL;
-  /** Lo que se escribe en el buscador de la cabecera. */
-  protected query = '';
-
   /** Notificaciones sin leer, como la campana de Moodle. */
   protected readonly unread = signal(0);
   /** Una marca por valor: cuando el numero cambia, el pulso de la campana vuelve a empezar. */
@@ -140,12 +136,6 @@ export class App implements OnInit {
     } catch {
       this.unread.set(0);
     }
-  }
-
-  /** El buscador de la cabecera lleva a la busqueda unica del portal. */
-  protected search(): void {
-    void this.router.navigate(['/buscar'], { queryParams: { q: this.query.trim() || null } });
-    this.query = '';
   }
 
   protected async logout(): Promise<void> {

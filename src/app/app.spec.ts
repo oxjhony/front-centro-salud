@@ -101,7 +101,7 @@ describe('App: navegación según la sesión', () => {
     const { element } = await render(null);
     const trigger = element.querySelector<HTMLButtonElement>('button.main-nav-trigger')!;
 
-    expect(trigger.textContent).toContain('Temas de salud');
+    expect(trigger.textContent?.trim()).toBe('Temas');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
     trigger.click();
@@ -116,9 +116,9 @@ describe('App: navegación según la sesión', () => {
     expect(element.querySelector('.mega')).toBeNull();
   });
 
-  it('tiene un buscador en la cabecera', async () => {
+  it('tiene en la cabecera un enlace a la búsqueda', async () => {
     const { element } = await render(null);
-    expect(element.querySelector('header form[role="search"] input[type="search"]')).not.toBeNull();
+    expect(element.querySelector('header a[aria-label="Buscar en el portal"]')?.getAttribute('href')).toBe('/buscar');
   });
 
   it('tiene un enlace para saltar al contenido y un único <main>', async () => {

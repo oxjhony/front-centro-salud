@@ -16,7 +16,7 @@
   </div>
 </div>
 
-<!-- Cabecera: identidad, buscador y sesión; debajo, las seis secciones del portal. -->
+<!-- Cabecera en una sola fila: identidad, las seis secciones del portal, buscar y sesión. -->
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" routerLink="/" aria-label="Centro Virtual de Salud Pública, ir al inicio">
@@ -24,12 +24,7 @@
       <span class="brand-name">Centro Virtual de <span>Salud Pública</span></span>
     </a>
 
-    <form class="header-search" role="search" (ngSubmit)="search()">
-      <label for="header-q" class="visually-hidden">¿Qué te gustaría encontrar?</label>
-      <app-icon name="search" />
-      <input id="header-q" name="q" type="search" placeholder="Busca: salud mental, huerta, autocuidado…" [(ngModel)]="query" />
-      <button type="submit">Buscar</button>
-    </form>
+    <app-main-nav />
 
     <a class="header-search-link" routerLink="/buscar" aria-label="Buscar en el portal">
       <app-icon name="search" />
@@ -72,8 +67,6 @@
       </div>
     }
   </div>
-
-  <app-main-nav />
 </header>
 
 <!-- Segundo nivel: los accesos personales, en pestañas, según los permisos de la persona. -->

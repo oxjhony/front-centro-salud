@@ -40,7 +40,7 @@ import { SiteLinkView } from './site-link';
                 (click)="toggle(section.id)"
               >
                 <app-icon [name]="section.icon" />
-                <span>{{ section.label }}</span>
+                <span>{{ short(section.label) }}</span>
                 <app-icon class="chevron" name="chevron-down" />
               </button>
 
