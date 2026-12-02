@@ -175,10 +175,19 @@ const SOURCE_ROUTES: Record<GuideSource['type'], string> = {
           </button>
         </div>
       </form>
+          <p class="edu-note">Herramienta de estudio: responde con los documentos cargados y puede equivocarse. Verifica en la fuente. No reemplaza la orientación de un profesional de la salud.</p>
       <p class="meta fine">La guía solo usa material publicado y revisado en el portal. Comprueba cada respuesta en su fuente.</p>
     </section>
   `,
   styles: `
+    .edu-note {
+      margin: 8px 4px 0;
+      color: var(--uc-texto-suave, #5a5a5a);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
     :host {
       display: block;
     }
